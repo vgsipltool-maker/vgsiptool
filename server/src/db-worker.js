@@ -19,6 +19,7 @@ async function run(op, a) {
     case 'kvGet': return driver.kvGet(a[0]);
     case 'kvPut': return driver.kvPut(a[0], a[1], a[2]);
     case 'kvDel': return driver.kvDel(a[0]);
+    case 'kvKeys': return driver.kvKeys(a[0]);                           // every live key that starts with a prefix, in ONE round trip
     case 'mail': return driver.mailer.send(a[0]);
     case 'mailMode': driver.mailer.fail = !!a[0]; return true;          // tests only (sink mailer)
     case 'mailSent': return driver.mailer.sent || [];                    // tests only

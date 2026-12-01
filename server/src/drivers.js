@@ -36,7 +36,8 @@ async function makePg(cfg) {
     async exec(sql) { await pool.query(sql); },
     async kvGet(k) { const r = await (cfg.kvViaTx && tx ? tx : pool).query('select "value" from kv_store where "key" = $1 and (expires_at is null or expires_at > now())', [k]); return r.rows.length ? r.rows[0].value : null; },
     async kvPut(k, v, ttl) { await (cfg.kvViaTx && tx ? tx : pool).query(`insert into kv_store ("key", "value", expires_at) values ($1, $2, now() + ($3 || ' seconds')::interval) on conflict ("key") do update set "value" = excluded."value", expires_at = excluded.expires_at`, [k, String(v), String(ttl || 600)]); if (Math.random() < 0.02) await pool.query('delete from kv_store where expires_at < now()'); },
-    async kvDel(k) { await (cfg.kvViaTx && tx ? tx : pool).query('delete from kv_store where "key" = $1', [k]); },   // kvViaTx: single-connection test servers only
+    async kvDel(k) { await (cfg.kvViaTx && tx ? tx : pool).query('delete from kv_store where "key" = $1', [k]); },
+    async kvKeys(prefix) { const r = await pool.query('select "key" from kv_store where "key" like $1 and (expires_at is null or expires_at > now())', [String(prefix).replace(/[\\%_]/g, '\\$&') + '%']); return r.rows.map((x) => x.key); },   // kvViaTx: single-connection test servers only
     async close() { await pool.end(); }
   };
   return d;
@@ -62,6 +63,7 @@ async function makePglite(cfg) {
     async kvGet(k) { const e = kv.get(k); if (!e) return null; if (e.exp && e.exp < Date.now()) { kv.delete(k); return null; } return e.v; },
     async kvPut(k, v, ttl) { kv.set(k, { v: String(v), exp: Date.now() + (ttl || 600) * 1000 }); },
     async kvDel(k) { kv.delete(k); },
+    async kvKeys(prefix) { const out = []; kv.forEach((e, k) => { if (k.indexOf(prefix) === 0 && !(e.exp && e.exp < Date.now())) out.push(k); }); return out; },
     async close() { await db.close(); }
   };
   return d;

@@ -207,3 +207,10 @@ test('M20 text with non-ASCII characters (rupee sign, middle dot) is signed as p
   const c = rowsOf('Customers').filter((r) => /Rupee/.test(r.customer_name))[0];
   assert.equal(cellOf('Customers', 'customer_id', c.customer_id, 'customer_name'), 'Rupee \u20b9 Traders \u00b7 Delhi', 'the sheet shows the exact original text');
 });
+
+test('M21 an idle cycle costs a handful of database round trips, not one per tab (each is a network hop in production, and the server waits for them)', async () => {
+  e.db.q('update sheet_mirror_state set next_try_at = null', []); await cycle(); await cycle();   // everything delivered; the repair pass is fresh for every tab
+  const before = e.db.calls; const r = await cycle(); const used = e.db.calls - before;
+  assert.equal(r.sent.length, 0, 'nothing to deliver');
+  assert.ok(used <= 6, 'an idle cycle used ' + used + ' database round trips (limit 6); it must not grow with the number of tabs');
+});

@@ -39,7 +39,10 @@ class SheetMirror {
   stop() { if (this.timer) clearInterval(this.timer); this.timer = null; }
 
   /** Repair pass: every resyncHours each non-append-only tab is re-sent in full, so a value a person changed by hand where editing is not allowed is put back. */
-  dueForResync(tab) { return !!this.o.resyncHours && !APPEND_ONLY.has(tab) && this.e.db.call('kvGet', ['mirror:full:' + tab]) === null; }
+  /** keys = the tabs whose repair pass is still fresh, read in ONE round trip per cycle. (Asking per tab was ~60 blocking round trips every cycle: invisible on a
+      local database, but about 12 s of frozen server per cycle when the database is a network hop away.) */
+  freshKeys() { return new Set(this.e.db.call('kvKeys', ['mirror:full:'])); }
+  dueForResync(tab, keys) { return !!this.o.resyncHours && !APPEND_ONLY.has(tab) && !(keys || this.freshKeys()).has('mirror:full:' + tab); }
   markResynced(tab) { if (this.o.resyncHours) this.e.db.call('kvPut', ['mirror:full:' + tab, String(Date.now()), Math.round(this.o.resyncHours * 3600)]); }
   /** Forces the repair pass for every tab on the next cycle. */
   resyncAll() { this.tabs.forEach((t) => { if (!APPEND_ONLY.has(t)) this.e.db.call('kvDel', ['mirror:full:' + t]); }); }
@@ -53,9 +56,9 @@ class SheetMirror {
       if (!this.lease()) return { skipped: 'another instance is mirroring' };
       const ver = {}; this.e.db.q('select "name", v from table_versions', []).forEach((r) => { ver[r.name] = String(r.v); });
       const st = {}; this.e.db.q('select tab, v_synced, next_try_at, attempts from sheet_mirror_state', []).forEach((r) => { st[r.tab] = r; });
-      const now = Date.now(), report = { sent: [], failed: [], skipped: [] };
+      const now = Date.now(), report = { sent: [], failed: [], skipped: [] }, fresh = this.freshKeys();
       for (const tab of this.tabs) {
-        const s = st[tab], v = ver[tab.toLowerCase()] || '0', due = !!s && this.dueForResync(tab);
+        const s = st[tab], v = ver[tab.toLowerCase()] || '0', due = !!s && this.dueForResync(tab, fresh);
         if (s && String(s.v_synced) === v && !due) continue;
         if (s && s.next_try_at && new Date(s.next_try_at).getTime() > now) { report.skipped.push(tab); continue; }
         try {
