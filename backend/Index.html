@@ -4644,7 +4644,7 @@ const accSort = (lv) => 'vcexr'.split('').filter((l) => String(lv || '').indexOf
 const accClean = (p) => { const o = {}; Object.keys(p || {}).forEach((k) => { const v = accSort(p[k]); if (v) o[k] = v.indexOf('v') >= 0 ? v : 'v' + v; }); return o; };
 
 async function pageAccess(root) {
-  root.innerHTML = pageHead('User & Access Management', 'Only you decide who can sign in, which screens each person sees and what they can do there.', '<button class="btn" id="ac-tpl">Permission templates</button><button class="btn primary" id="ac-add">' + icon('plus') + 'Add user</button>') + '<div id="ac-body" class="loading">Loading…</div>';
+  root.innerHTML = pageHead('User & Access Management', 'Only you decide who can sign in, which screens each person sees and what they can do there.', '<button class="btn" id="ac-net">Network access</button><button class="btn" id="ac-tpl">Permission templates</button><button class="btn primary" id="ac-add">' + icon('plus') + 'Add user</button>') + '<div id="ac-body" class="loading">Loading…</div>';
   let d, tree; try { [d, tree] = await Promise.all([api('access.users.list'), api('access.tree')]); } catch (e) { $('#ac-body', root).innerHTML = '<div class="banner crit">' + esc(e.message) + '</div>'; return; }
   const body = $('#ac-body', root); body.className = '';
   const legacy = d.users.filter((u) => u.legacy);
@@ -4658,6 +4658,7 @@ async function pageAccess(root) {
     '</tbody></table></div><p class="muted small">Only you can add people. Nobody can register themselves, and a typed-in email never grants access. Every change on this page is recorded in the audit trail.</p>';
   $('#ac-add', root).onclick = () => accEditor(tree, d.templates, null, again);
   $('#ac-tpl', root).onclick = () => accTemplates(tree, d.templates, again);
+  $('#ac-net', root).onclick = () => accNetwork(again);
   if ($('#ac-conv', root)) $('#ac-conv', root).onclick = () => accConfirm('Convert ' + legacy.length + ' account(s)?', '<p>Each person keeps the access their old role gave them, now written as individual permissions: <b>' + legacy.map((u) => esc(u.name)).join(', ') + '</b>.</p><p class="muted small">A few shared helper functions that the old role could not call stay blocked for them, so no one ends up with more than before. Some read-only screens that the old role could only partly use may need to be granted again by you.</p>', 'Convert', async () => { const r = await api('access.migrate', {}); toast(r.converted + ' account(s) converted'); again(); });
   $$('[data-a]', body).forEach((b) => b.onclick = async () => {
     const id = b.closest('tr').dataset.u, u = d.users.find((x) => x.user_id === id), a = b.dataset.a;
@@ -4670,6 +4671,43 @@ async function pageAccess(root) {
     if (a === 'susp') return accConfirm('Suspend ' + esc(u.name) + '?', '<p>They are signed out at once and cannot sign in until you reactivate them. Their permissions are kept.</p>', 'Suspend', () => call(() => api('access.users.setStatus', { user_id: id, status: 'Suspended' }), u.name + ' suspended'));
     if (a === 'deact') return accConfirm('Deactivate ' + esc(u.name) + '?', '<p>They lose access immediately, including any open session. You can reactivate the account later.</p>', 'Deactivate', () => call(() => api('access.users.setStatus', { user_id: id, status: 'Deactivated' }), u.name + ' deactivated'), true);
   });
+}
+
+/** Network access (Super Admin only): which networks members may sign in from. The owner is never restricted. */
+async function accNetwork(done) {
+  let d; try { d = await api('access.network.get'); } catch (e) { return toast(e.message, 'err'); }
+  const rows = d.allowed.map((r) => ({ cidr: r.cidr, label: r.label || '' })), mine = d.your_ip ? String(d.your_ip).replace(/^::ffff:/i, '') : '';
+  const blocked = d.recent_blocked && d.recent_blocked.length
+    ? '<details style="margin-top:12px"><summary><b>Refused recently (' + d.recent_blocked.length + ')</b></summary><div class="tbl-wrap"><table class="t"><thead><tr><th>When</th><th>Address</th><th>Who</th><th>Tries</th></tr></thead><tbody>' +
+      d.recent_blocked.map((x) => '<tr><td class="nowrap">' + fmtTs(x.at) + '</td><td>' + esc(x.ip || 'unknown') + '</td><td>' + esc(x.who || '—') + '</td><td>' + esc(x.count || 1) + '</td></tr>').join('') + '</tbody></table></div><p class="muted small">The last six hours. If a person is refused by mistake, ask them for the address they are on and add it above.</p></details>'
+    : '<p class="muted small" style="margin-top:12px">Nobody has been refused in the last six hours.</p>';
+  const m = openModal('<div class="dialog-h"><h2>Network access</h2></div><div class="dialog-b">' +
+    '<p class="muted small">Choose the networks people may sign in from (an office, the factory, a VPN). Anyone on another network is refused, both at sign-in and on every click, so a session cannot be carried elsewhere. <b>You are never restricted</b>, so a wrong entry cannot lock you out.</p>' +
+    '<div class="banner" id="nw-me">' + (mine ? 'The address you are on right now: <b>' + esc(mine) + '</b>' : 'The server could not see your address.') + '</div>' +
+    '<label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="nw-on"' + (d.enforce ? ' checked' : '') + '> <b>Only allow members to sign in from the networks below</b></label>' +
+    '<div id="nw-rows"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="btn sm" id="nw-add" type="button">+ Add a network</button>' + (mine ? '<button class="btn sm" id="nw-mine" type="button">Add my current address</button>' : '') + '</div>' +
+    '<p class="muted small">One address (<code>203.0.113.7</code>) or a range (<code>203.0.113.0/24</code>); IPv4 and IPv6 both work. A home connection may change its address now and then; a fixed office address is best.</p>' + blocked +
+    '<div class="banner crit" id="nw-e" hidden style="margin-top:10px"></div></div><div class="dialog-f"><button class="btn" data-close>Cancel</button><button class="btn primary" id="nw-go">Save</button></div>', { wide: true });
+  const draw = () => {
+    $('#nw-rows', m.el).innerHTML = rows.length ? rows.map((r, i) => '<div data-i="' + i + '" style="display:grid;grid-template-columns:1.2fr 1fr auto;gap:8px;margin-bottom:6px;align-items:start"><div class="f"><input type="text" data-k="cidr" value="' + esc(r.cidr) + '" placeholder="203.0.113.0/24" maxlength="60" autocomplete="off"><div class="err"></div></div><div class="f"><input type="text" data-k="label" value="' + esc(r.label) + '" placeholder="Label, e.g. Factory" maxlength="60" autocomplete="off"></div><button class="btn sm" data-del type="button">Remove</button></div>').join('') : '<p class="muted">No network added yet.</p>';
+    $$('[data-i]', m.el).forEach((row) => { const i = Number(row.dataset.i); $$('input', row).forEach((inp) => { inp.oninput = () => { rows[i][inp.dataset.k] = inp.value; }; }); $('[data-del]', row).onclick = () => { rows.splice(i, 1); draw(); }; });
+  };
+  draw();
+  $('#nw-add', m.el).onclick = () => { rows.push({ cidr: '', label: '' }); draw(); const l = $$('[data-k="cidr"]', m.el); if (l.length) l[l.length - 1].focus(); };
+  if ($('#nw-mine', m.el)) $('#nw-mine', m.el).onclick = () => { if (!rows.some((r) => r.cidr === mine)) rows.push({ cidr: mine, label: 'My current address' }); draw(); };
+  const save = async () => {
+    const err = $('#nw-e', m.el); err.hidden = true; $$('.f.bad', m.el).forEach((f) => { f.classList.remove('bad'); const x = $('.err', f); if (x) x.textContent = ''; });
+    const b = $('#nw-go', m.el); b.disabled = true; const list = rows.filter((r) => r.cidr.trim()), on = !!$('#nw-on', m.el).checked;
+    try { await api('access.network.save', { enforce: on, allowed: list }); m.close(); toast(on ? 'Network access saved: only the listed networks can sign in.' : 'Network access saved: members can sign in from anywhere.'); done(); }
+    catch (e) {
+      b.disabled = false;
+      if (e.code === 'CONFIRM_REQUIRED') return accConfirm('Block everyone else?', '<p>No network is on the list, so <b>every member except you</b> would be refused until you add one. Do you want to continue?</p>', 'Yes, block them', async () => { await api('access.network.save', { enforce: true, allowed: [], confirm_empty: true }); m.close(); toast('Saved: only you can sign in until you add a network.'); done(); }, true);
+      const loose = [];
+      (e.details || []).forEach((x) => { const mt = /^allowed\.(\d+)\.cidr$/.exec(x.path || ''), at = mt ? rows.indexOf(list[Number(mt[1])]) : -1, row = at >= 0 ? $('[data-i="' + at + '"]', m.el) : null; if (row) { const f = $('.f', row); f.classList.add('bad'); $('.err', f).textContent = x.message; } else loose.push(x.message); });
+      err.textContent = loose.join(' ') || (e.details && e.details.length ? 'Please correct the highlighted entries.' : e.message); err.hidden = false;
+    }
+  };
+  $('#nw-go', m.el).onclick = save;
 }
 
 /** Confirmation dialog; `go` may throw, the message is shown in the dialog. */

@@ -32,6 +32,7 @@ VGS.handle = function (ctx, req) {
     if (!VGS.moduleEnabled(req.action)) throw VGS.Err('NOT_FOUND', 'This module is not enabled.');
     if (/^plan\./.test(String(req.action)) && !VGS.PLAN_LOCK_FREE[req.action] && !VGS.planningOn(ctx)) throw VGS.Err('MODULE_DISABLED', 'Planning & Schedule is temporarily disabled. A Super Admin can enable it under Settings → Modules.');
     var user = h.public ? null : VGS.authenticate(ctx, req.token);
+    if (req && req.net && VGS.NET) VGS.NET.guard(ctx, req, user);   // restricted networks (Access.gs); req.net is set only by the HTTP server
     if (user && !VGS.ACC.allowed(user, req.action, req.payload)) { VGS.ACC.logDenied(ctx, user, req.action); throw VGS.Err('FORBIDDEN', 'You do not have access to this. Ask the Super Admin if you need it.'); }
     var sess = (req && req.session) || {};
     ctx.req = { action: String(req.action), request_id: String(((req && req.payload) || {}).request_id || ''), user_id: user ? user.user_id : '' };

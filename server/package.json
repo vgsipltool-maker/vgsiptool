@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/index.js",
     "setup": "node tools/setup.cjs",
-    "test": "node --test test/http.test.js test/pgdriver.test.js test/cache.test.js test/sheet-sync.test.js test/sheet-sync-agent.test.js test/sheet-mirror.test.js test/mirror-e2e.test.js test/admin.test.js",
+    "test": "node --test test/http.test.js test/pgdriver.test.js test/cache.test.js test/sheet-sync.test.js test/sheet-sync-agent.test.js test/sheet-mirror.test.js test/mirror-e2e.test.js test/admin.test.js test/network.test.js",
     "test:diff": "node test/run-diff.cjs",
     "migrate": "node tools/migrate-from-sheets.cjs --download",
     "migrate:apply": "node tools/migrate-from-sheets.cjs --download --apply"

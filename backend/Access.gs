@@ -216,10 +216,82 @@ VGS.ADDITIVE_TABS = VGS.ADDITIVE_TABS || {}; VGS.ADDITIVE_TABS.Users = 1; VGS.AD
   };
 })();
 
+/* ---------- Network access (Super Admin only) ----------
+   The Super Admin can restrict WHERE people sign in from: a list of allowed networks (single addresses or CIDR ranges such as 203.0.113.0/24, IPv4 or IPv6).
+   When "enforce" is on, every request of every member (sign-in AND every later call, so a session cannot be carried to another network) must come from one of
+   them. The Super Admin is never restricted, so a wrong entry can never lock the owner out. The address is supplied by the HTTP server in req.net.ip (the
+   browser cannot set it); a request without req.net (the internal Google Sheets sync, tests, the old Apps Script path) is not checked. */
+VGS.NET = (function () {
+  var N = {}, KEY = 'network_policy', MAX_RULES = 50;
+  function v4(s) {
+    var m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s); if (!m) return null;
+    var b = []; for (var i = 1; i <= 4; i++) { var n = Number(m[i]); if (n > 255) return null; b.push(n); } return b;
+  }
+  /** "1.2.3.4", "::1", "2001:db8::1", "::ffff:1.2.3.4" (counts as IPv4) -> { v: 4|6, b: [bytes] } or null. */
+  N.parseIp = function (raw) {
+    var s = String(raw === undefined || raw === null ? '' : raw).trim().toLowerCase(); if (!s) return null;
+    s = s.replace(/^\[|\]$/g, '').replace(/%.*$/, '');
+    var a = v4(s); if (a) return { v: 4, b: a };
+    if (!/^[0-9a-f:.]+$/.test(s) || s.indexOf(':') < 0) return null;
+    var tail = null, m = /^(.*:)(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/.exec(s);
+    if (m) { tail = v4(m[2]); if (!tail) return null; s = m[1] + ((tail[0] * 256 + tail[1]).toString(16)) + ':' + ((tail[2] * 256 + tail[3]).toString(16)); }
+    var halves = s.split('::'); if (halves.length > 2) return null;
+    var head = halves[0] ? halves[0].split(':') : [], rest = halves.length === 2 ? (halves[1] ? halves[1].split(':') : []) : null;
+    var groups; if (rest === null) { groups = head; if (groups.length !== 8) return null; }
+    else { var fill = 8 - head.length - rest.length; if (fill < 1) return null; groups = head.slice(); for (var i = 0; i < fill; i++) groups.push('0'); groups = groups.concat(rest); }
+    var out = []; for (var j = 0; j < 8; j++) { if (!/^[0-9a-f]{1,4}$/.test(groups[j])) return null; var n = parseInt(groups[j], 16); out.push(n >> 8, n & 255); }
+    var mapped = true; for (var k = 0; k < 10; k++) if (out[k] !== 0) mapped = false;
+    if (mapped && out[10] === 255 && out[11] === 255) return { v: 4, b: out.slice(12) };
+    return { v: 6, b: out };
+  };
+  /** "203.0.113.0/24", "203.0.113.7" (= /32), "2001:db8::/32" -> { v, b, bits, text } or null. */
+  N.parseRule = function (raw) {
+    var s = String(raw === undefined || raw === null ? '' : raw).trim(), i = s.indexOf('/'), addr = i < 0 ? s : s.slice(0, i), bitsTxt = i < 0 ? '' : s.slice(i + 1);
+    var ip = N.parseIp(addr); if (!ip) return null;
+    var max = ip.v === 4 ? 32 : 128, bits = max; if (i >= 0) { if (!/^\d{1,3}$/.test(bitsTxt)) return null; bits = Number(bitsTxt); if (bits > max) return null; }
+    var b = ip.b.slice(); for (var k = 0; k < b.length; k++) { var keep = Math.max(0, Math.min(8, bits - k * 8)); b[k] = keep === 0 ? 0 : (b[k] & (255 << (8 - keep)) & 255); }   // host bits are cleared
+    return { v: ip.v, b: b, bits: bits, text: (ip.v === 4 ? b.join('.') : N.text6(b)) + (bits === max ? '' : '/' + bits) };
+  };
+  N.text6 = function (b) { var g = []; for (var i = 0; i < 16; i += 2) g.push(((b[i] << 8) | b[i + 1]).toString(16)); return g.join(':').replace(/(^|:)0(:0)+(:|$)/, '::').replace(/:{3,}/, '::'); };
+  N.matches = function (ip, rule) {
+    if (!ip || !rule || ip.v !== rule.v) return false;
+    for (var k = 0; k < ip.b.length; k++) { var keep = Math.max(0, Math.min(8, rule.bits - k * 8)); if (keep === 0) break; var mask = (255 << (8 - keep)) & 255; if ((ip.b[k] & mask) !== (rule.b[k] & mask)) return false; }
+    return true;
+  };
+  N.policy = function (ctx) {
+    var raw = _rawSetting(ctx, KEY), p = null; if (raw) { try { p = JSON.parse(raw); } catch (e) { p = null; } }
+    p = p && typeof p === 'object' ? p : {}; var rules = Array.isArray(p.allowed) ? p.allowed : [];
+    return { enforce: p.enforce === true, allowed: rules.map(function (r) { return { cidr: String(r.cidr || ''), label: String(r.label || ''), added_by: String(r.added_by || ''), added_at: String(r.added_at || '') }; }).filter(function (r) { return N.parseRule(r.cidr); }) };
+  };
+  N.allows = function (policy, ipText) {
+    var ip = N.parseIp(ipText); if (!ip) return false;
+    return policy.allowed.some(function (r) { return N.matches(ip, N.parseRule(r.cidr)); });
+  };
+  N.recent = function (ctx) { var raw = ctx.kv.get('net:blocked'), l = []; try { l = raw ? JSON.parse(raw) : []; } catch (e) { l = []; } return Array.isArray(l) ? l : []; };
+  N.noteBlocked = function (ctx, ip, who, action) {
+    try {
+      var l = N.recent(ctx), now = ctx.now(), who2 = VGS.util.str(who || '', 120), hit = l.filter(function (x) { return x.ip === ip && x.who === who2; })[0];
+      if (hit) { hit.count = (hit.count || 1) + 1; hit.at = now; hit.action = action; } else l.unshift({ ip: VGS.util.str(ip, 60), who: who2, action: String(action), at: now, count: 1 });
+      l.sort(function (a, b) { return a.at < b.at ? 1 : -1; }); ctx.kv.put('net:blocked', JSON.stringify(l.slice(0, 30)), 21600);
+    } catch (e) { /* never let bookkeeping break a request */ }
+  };
+  /** Called by VGS.handle for every request that carries req.net. `user` is null for sign-in (the member is found from the typed email). */
+  N.guard = function (ctx, req, user) {
+    var pol = N.policy(ctx); if (!pol.enforce) return;
+    var who = user; if (!who) { var em = VGS.util.str(((req && req.payload) || {}).email || '', 200).toLowerCase(); who = em ? ctx.repo.users.byEmail(em) : null; }
+    if (who && VGS.ACC.isSuper(who)) return;                                  // the owner is never restricted
+    if (N.allows(pol, req.net && req.net.ip)) return;
+    N.noteBlocked(ctx, req.net && req.net.ip, who ? who.email : (((req && req.payload) || {}).email || ''), req.action);
+    throw VGS.Err('NETWORK_BLOCKED', 'Signing in is not allowed from this network. Ask the Super Admin to add it.');
+  };
+  N.KEY = KEY; N.MAX_RULES = MAX_RULES;
+  return N;
+})();
+
 /* ---------- templates + handlers ---------- */
 VGS.modules.push(function (reg) {
   var A = VGS.ACC;
-  ['access.users.list', 'access.users.create', 'access.users.setPassword', 'access.users.invite', 'access.users.resend', 'access.users.update', 'access.users.setStatus', 'access.users.setPerms', 'access.users.activity', 'access.templates.save', 'access.templates.delete', 'access.migrate', 'access.tree'].forEach(function (n) { VGS.ACCESS[n] = ['Admin']; });
+  ['access.users.list', 'access.users.create', 'access.users.setPassword', 'access.users.invite', 'access.users.resend', 'access.users.update', 'access.users.setStatus', 'access.users.setPerms', 'access.users.activity', 'access.templates.save', 'access.templates.delete', 'access.migrate', 'access.tree', 'access.network.get', 'access.network.save'].forEach(function (n) { VGS.ACCESS[n] = ['Admin']; });
   VGS.ACCESS['access.me'] = ['Admin', 'Sales', 'Viewer', 'Stores', 'Planning'];
   function superOnly(user) { if (!A.isSuper(user)) throw VGS.Err('FORBIDDEN', 'Only the Super Admin can manage access.'); }
   function clean(v, n) { return VGS.util.str(v, n); }
@@ -249,6 +321,35 @@ VGS.modules.push(function (reg) {
     A.DEFAULT_TEMPLATES.forEach(function (d) { if (!have[d.name]) rows.push({ template_id: 'builtin:' + d.name, name: d.name, perms: A.cleanPerms(d.perms), builtin: true }); });
     return rows;
   };
+
+  /* Network access: who may sign in from where. Only the Super Admin sees or changes it. */
+  reg('access.network.get', false, function (ctx, user, p, req) {
+    superOnly(user);
+    var pol = VGS.NET.policy(ctx);
+    return { enforce: pol.enforce, allowed: pol.allowed, your_ip: (req && req.net && req.net.ip) || '', recent_blocked: VGS.NET.recent(ctx), max_rules: VGS.NET.MAX_RULES };
+  });
+  reg('access.network.save', false, function (ctx, user, p, req) {
+    superOnly(user);
+    var enforce = p.enforce === true, list = Array.isArray(p.allowed) ? p.allowed : [], errs = [], seen = {}, rules = [], now = ctx.now();
+    var before = VGS.NET.policy(ctx), had = {}; before.allowed.forEach(function (r) { had[r.cidr] = r; });
+    if (list.length > VGS.NET.MAX_RULES) throw VGS.Err('VALIDATION', 'At most ' + VGS.NET.MAX_RULES + ' networks.', [{ path: 'allowed', message: 'At most ' + VGS.NET.MAX_RULES + ' networks.' }]);
+    list.forEach(function (r, i) {
+      var rule = VGS.NET.parseRule(r && r.cidr);
+      if (!rule) { errs.push({ path: 'allowed.' + i + '.cidr', message: 'Not a valid address or range: ' + VGS.util.str(r && r.cidr, 60) + '. Use e.g. 203.0.113.7 or 203.0.113.0/24.' }); return; }
+      if (seen[rule.text]) return; seen[rule.text] = 1;
+      var old = had[rule.text];
+      rules.push({ cidr: rule.text, label: VGS.util.str(r.label || '', 60), added_by: old ? old.added_by : user.name, added_at: old ? old.added_at : now });
+    });
+    if (errs.length) throw VGS.Err('VALIDATION', 'Please correct the highlighted entries.', errs);
+    if (enforce && !rules.length && p.confirm_empty !== true) throw VGS.Err('CONFIRM_REQUIRED', 'No network is allowed, so every member except you would be blocked. Confirm to continue.');
+    var value = JSON.stringify({ enforce: enforce, allowed: rules });
+    ctx.lock.run(function () {
+      ctx.repo.t('System_Settings').save('setting_key', { setting_key: VGS.NET.KEY, setting_value: value, updated_at: now, updated_by: user.name });
+      var from = before.enforce ? 'ON: ' + before.allowed.map(function (r) { return r.cidr; }).join(', ') : 'OFF', to = enforce ? 'ON: ' + rules.map(function (r) { return r.cidr; }).join(', ') : 'OFF';
+      VGS.audit(ctx, user, [{ module: 'Users', action: 'NETWORK_POLICY', ref_type: 'Setting', ref_id: VGS.NET.KEY, field: 'allowed networks', from: from, to: to }]);
+    });
+    return { enforce: enforce, allowed: rules, your_ip: (req && req.net && req.net.ip) || '' };
+  });
 
   /* Add a member directly: the Super Admin sets the role, the per-screen permissions and a password; the person can sign in at once. No email, no activation code. */
   reg('access.users.create', false, function (ctx, user, p) {

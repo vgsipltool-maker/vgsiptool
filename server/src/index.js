@@ -20,7 +20,21 @@ function loadConfig(env) {
   const cfg = { port: Number(env.PORT) || 8787, databaseUrl: env.DATABASE_URL || '', dataKey: env.DATA_KEY || '', appUrl: env.APP_URL || '', smtpUrl: env.SMTP_URL || '', mailFrom: env.MAIL_FROM || '',
     syncSecret: env.SYNC_SECRET || '', mirrorUrl: env.MIRROR_URL || '', mirrorSecret: env.MIRROR_SECRET || '', mirrorInterval: Number(env.MIRROR_INTERVAL_SECONDS) || 20, mirrorBatch: Number(env.MIRROR_BATCH_ROWS) || 300, mirrorResync: env.MIRROR_RESYNC_HOURS === undefined || env.MIRROR_RESYNC_HOURS === '' ? 6 : Number(env.MIRROR_RESYNC_HOURS),
     mirrorExclude: String(env.MIRROR_EXCLUDE || '').split(',').map((x) => x.trim()).filter(Boolean), mirrorSheets: (() => { try { return env.MIRROR_SHEETS ? JSON.parse(env.MIRROR_SHEETS) : {}; } catch (e) { return {}; } })(), origins: String(env.CORS_ORIGIN || '*').split(',').map((s) => s.trim()).filter(Boolean), staticDir: env.STATIC_DIR || '', pglite: env.PGLITE === '1' };
+  /* Network access (the Super Admin's allow-list) needs the browser's real address. Behind a hosting proxy the socket only shows the proxy, so the proxy's
+     X-Forwarded-For is used: trustProxyHops = how many proxies in front append to it (the real address is that many entries from the RIGHT, the part a
+     client cannot forge). Railway and Fly have one. With none (a direct connection, local use) the header is ignored completely. */
+  const onHost = !!(env.RAILWAY_PROJECT_ID || env.RAILWAY_ENVIRONMENT_NAME || env.FLY_APP_NAME);
+  cfg.trustProxyHops = env.TRUSTED_PROXY_HOPS !== undefined && env.TRUSTED_PROXY_HOPS !== '' ? Math.max(0, Math.min(5, Number(env.TRUSTED_PROXY_HOPS) || 0)) : (onHost ? 1 : 0);
   return cfg;
+}
+
+/** The browser's address as this server can know it (see trustProxyHops). Returns '' when it cannot be determined (a request from an unknown address is then refused by the network rule). */
+function clientIp(cfg, req) {
+  const sock = String((req.socket && req.socket.remoteAddress) || '');
+  if (!cfg.trustProxyHops) return sock;
+  const xff = String(req.headers['x-forwarded-for'] || '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (xff.length < cfg.trustProxyHops) return '';          // the proxy did not add its entry: do not guess
+  return xff[xff.length - cfg.trustProxyHops];
 }
 
 function corsHeaders(cfg, req) {
@@ -88,6 +102,7 @@ function createServer(engine, cfg) {
       req.on('end', () => {
         if (dead) return;
         let body; try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { return send(400, { ok: false, error: { code: 'BAD_REQUEST', message: 'The request was not valid JSON.' } }); }
+        if (body && typeof body === 'object') body.net = { ip: clientIp(cfg, req) };   // always set by the server; anything the browser sent as "net" is discarded
         const t0 = Date.now(), out = engine.handle(body);
         console.log(new Date().toISOString(), String(body && body.action), out.ok ? 'ok' : (out.error && out.error.code), (Date.now() - t0) + 'ms');   // never log payloads: they hold passwords and tokens
         send(200, out);
@@ -131,4 +146,4 @@ function start(env) {
 }
 
 if (require.main === module) start();
-module.exports = { start, createServer, loadConfig };
+module.exports = { start, createServer, loadConfig, clientIp };

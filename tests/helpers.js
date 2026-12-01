@@ -23,7 +23,7 @@ function boot(opts = {}) {
   VGS.DEBUG_CACHE_VERIFY = true;                                    // every write re-reads the sheet and compares it with the read cache
   const gctx = () => VGS.gasContext();
 
-  const call = (action, payload, token) => JSON.parse(sandbox.apiCall(JSON.stringify({ token, action, payload: payload || {} })));
+  const call = (action, payload, token, net) => JSON.parse(sandbox.apiCall(JSON.stringify({ token, action, payload: payload || {}, net })));   // net: only the HTTP server sets it (network access tests)
   const ok = (action, payload, token) => {
     const r = call(action, payload, token);
     if (!r.ok) throw new Error(action + ' failed: ' + r.error.code + ' ' + r.error.message + ' ' + JSON.stringify(r.error.details));
