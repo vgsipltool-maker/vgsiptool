@@ -1,0 +1,15 @@
+# Keep the image small and make sure no secret can ever be copied into it.
+**/.env
+**/.env.*
+**/node_modules
+.git
+.baseline
+tests
+preview
+src
+web
+sheets-sync
+*.md
+*.pdf
+server/test
+server/README.md

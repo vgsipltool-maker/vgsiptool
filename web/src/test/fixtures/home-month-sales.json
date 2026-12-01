@@ -1,0 +1,445 @@
+{
+ "month": "2026-11",
+ "start": "2026-11-01",
+ "end": "2026-11-30",
+ "today": "2026-11-17",
+ "generated_at": "2026-11-17T01:39:14+05:30",
+ "is_current": true,
+ "sections": {
+  "orders": true,
+  "resin": false,
+  "cutting": false,
+  "packing": false,
+  "dispatch": false,
+  "rm_low": false,
+  "pend_disp": false,
+  "rm_rec": false,
+  "verify": false
+ },
+ "errors": {},
+ "kpi": {
+  "total_orders": 2,
+  "pending_orders": 2,
+  "orders_dispatched": null,
+  "order_amount": 63600,
+  "dispatch_amount": null,
+  "pending_amount": 63600,
+  "cohort": {
+   "none": 2,
+   "part": 0,
+   "full": 0
+  }
+ },
+ "production": {
+  "resin": null,
+  "cutting": null,
+  "packing": null,
+  "dispatch": null,
+  "scrap": {
+   "pct": null,
+   "available": false,
+   "note": ""
+  }
+ },
+ "trend": [
+  {
+   "date": "2026-11-01",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-02",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-03",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-04",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-05",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-06",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-07",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-08",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-09",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-10",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-11",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-12",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-13",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-14",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-15",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-16",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-17",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-18",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-19",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-20",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-21",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-22",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-23",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-24",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-25",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-26",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-27",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-28",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-29",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-30",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  }
+ ],
+ "top": {
+  "order": {
+   "by_amount": [
+    {
+     "rank": 1,
+     "customer_id": "CUST-0001",
+     "name": "Alpha Coolers",
+     "cbm": 4.55,
+     "amount": 54600
+    },
+    {
+     "rank": 2,
+     "customer_id": "CUST-0002",
+     "name": "Beta Industries",
+     "cbm": 0.75,
+     "amount": 9000
+    }
+   ],
+   "by_cbm": [
+    {
+     "rank": 1,
+     "customer_id": "CUST-0001",
+     "name": "Alpha Coolers",
+     "cbm": 4.55,
+     "amount": 54600
+    },
+    {
+     "rank": 2,
+     "customer_id": "CUST-0002",
+     "name": "Beta Industries",
+     "cbm": 0.75,
+     "amount": 9000
+    }
+   ],
+   "parties": 2
+  },
+  "dispatch": null
+ },
+ "alerts": [
+  {
+   "key": "overdue",
+   "title": "Overdue Orders",
+   "text": "Orders past expected delivery date",
+   "n": 0,
+   "level": "none",
+   "href": "#sales/orders",
+   "available": true
+  },
+  {
+   "key": "rm_short",
+   "title": "Raw Material Shortage",
+   "text": "Materials below minimum stock level",
+   "n": null,
+   "level": "none",
+   "href": "#rm/stock/alerts",
+   "available": false
+  },
+  {
+   "key": "pend_dispatch",
+   "title": "Pending Dispatch",
+   "text": "Packed orders awaiting dispatch",
+   "n": null,
+   "level": "none",
+   "href": "#dispatch/new",
+   "available": false
+  },
+  {
+   "key": "rm_rec",
+   "title": "RM Reconciliation",
+   "text": "Unresolved physical stock variance",
+   "n": null,
+   "level": "none",
+   "href": "#rm/reconciliation",
+   "available": false
+  },
+  {
+   "key": "verify",
+   "title": "Stock Verification",
+   "text": "Verification task pending this week",
+   "n": null,
+   "level": "none",
+   "href": "#fg/verify",
+   "available": false
+  }
+ ],
+ "attention_items": 0,
+ "money": {
+  "fallback_pcs": 0,
+  "unpriced_dispatches": 0,
+  "basis": "Stored sales-order line amounts. The ERP stores no GST, so no tax is added or removed."
+ },
+ "notes": {
+  "as_of_now": [
+   "pending_orders",
+   "pending_amount",
+   "alerts"
+  ],
+  "gst": "No GST is stored in the ERP; amounts are the stored order-line amounts."
+ }
+}

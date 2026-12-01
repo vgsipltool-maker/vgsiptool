@@ -1,0 +1,551 @@
+{
+ "user": {
+  "user_id": "USR-0003",
+  "name": "Sales One",
+  "email": "sales@vgs.test",
+  "role": "Sales",
+  "status": "Active",
+  "designation": "",
+  "is_super": false,
+  "last_login": "2026-11-17T01:39:14+05:30",
+  "must_change_password": false
+ },
+ "today": "2026-11-17",
+ "modules": [
+  "sales",
+  "rm"
+ ],
+ "settings": {
+  "company_name": "VGSIPL",
+  "company_legal_name": "",
+  "company_address": "",
+  "company_gstin": "",
+  "company_phone": "",
+  "company_email": "",
+  "resin_types": [
+   "Regular",
+   "Dura",
+   "Flexi"
+  ],
+  "order_start_number": 1,
+  "sales_update_specs": true,
+  "sales_edit_others": true
+ },
+ "can": [
+  "auth.logout",
+  "auth.changePassword",
+  "meta.get",
+  "customers.list",
+  "customers.save",
+  "customers.check",
+  "customers.export",
+  "customers.import.check",
+  "customers.import.confirm",
+  "drafts.save",
+  "drafts.list",
+  "drafts.get",
+  "drafts.discard",
+  "specs.list",
+  "specs.forCustomer",
+  "specs.lookup",
+  "specs.get",
+  "specs.update",
+  "orders.list",
+  "orders.get",
+  "orders.revision",
+  "orders.create",
+  "orders.update",
+  "orders.sendToProduction",
+  "orders.cancel",
+  "orders.workflowEvent",
+  "attachments.upload",
+  "attachments.download",
+  "profile.save",
+  "access.overview",
+  "orders.fulfilment",
+  "home.get",
+  "home.month",
+  "access.me"
+ ],
+ "planning_enabled": false,
+ "grants": {
+  "home": "v",
+  "sales.dashboard": "v",
+  "sales.customers": "vcex",
+  "sales.new": "vc",
+  "sales.orders": "ver",
+  "sales.specs": "ve"
+ },
+ "tabs": {
+  "home": {
+   "key": "home",
+   "module": "home",
+   "label": "Command Centre",
+   "href": "#home",
+   "levels": "v"
+  },
+  "sales.dashboard": {
+   "key": "sales.dashboard",
+   "module": "sales",
+   "label": "Dashboard",
+   "href": "#sales/dashboard",
+   "levels": "v"
+  },
+  "sales.customers": {
+   "key": "sales.customers",
+   "module": "sales",
+   "label": "Customer List",
+   "href": "#sales/customers",
+   "levels": "vcexd"
+  },
+  "sales.new": {
+   "key": "sales.new",
+   "module": "sales",
+   "label": "New Sales Entry",
+   "href": "#sales/new",
+   "levels": "vc"
+  },
+  "sales.orders": {
+   "key": "sales.orders",
+   "module": "sales",
+   "label": "Order Status & Modifications",
+   "href": "#sales/orders",
+   "levels": "vexr"
+  },
+  "sales.specs": {
+   "key": "sales.specs",
+   "module": "sales",
+   "label": "Party-Wise Model Specifications",
+   "href": "#sales/specs",
+   "levels": "verd"
+  },
+  "plan.orders": {
+   "key": "plan.orders",
+   "module": "plan",
+   "label": "Order Planning",
+   "href": "#plan/orders",
+   "levels": "vcer"
+  },
+  "plan.week": {
+   "key": "plan.week",
+   "module": "plan",
+   "label": "Weekly Production Schedule",
+   "href": "#plan/week",
+   "levels": "vcerx"
+  },
+  "rm.dashboard": {
+   "key": "rm.dashboard",
+   "module": "rm",
+   "label": "RM Dashboard",
+   "href": "#rm/dashboard",
+   "levels": "v"
+  },
+  "rm.stock": {
+   "key": "rm.stock",
+   "module": "rm",
+   "label": "Material Stock",
+   "href": "#rm/stock",
+   "levels": "vex"
+  },
+  "rm.stock.location": {
+   "key": "rm.stock.location",
+   "module": "rm",
+   "label": "Material Stock › Stock by Location",
+   "href": "#rm/stock",
+   "levels": "v"
+  },
+  "rm.stock.movement": {
+   "key": "rm.stock.movement",
+   "module": "rm",
+   "label": "Material Stock › Stock Movement",
+   "href": "#rm/stock",
+   "levels": "v"
+  },
+  "rm.stock.low": {
+   "key": "rm.stock.low",
+   "module": "rm",
+   "label": "Material Stock › Low Stock Alerts",
+   "href": "#rm/stock",
+   "levels": "v"
+  },
+  "rm.stock.history": {
+   "key": "rm.stock.history",
+   "module": "rm",
+   "label": "Material Stock › Historical Reports",
+   "href": "#rm/stock",
+   "levels": "v"
+  },
+  "rm.stock.print": {
+   "key": "rm.stock.print",
+   "module": "rm",
+   "label": "Material Stock › Print Stock Reports",
+   "href": "#rm/stock",
+   "levels": "x"
+  },
+  "rm.master": {
+   "key": "rm.master",
+   "module": "rm",
+   "label": "RM & Supplier Master",
+   "href": "#rm/master",
+   "levels": "vcex"
+  },
+  "rm.master.material": {
+   "key": "rm.master.material",
+   "module": "rm",
+   "label": "RM Master › Materials",
+   "href": "#rm/master",
+   "levels": "vced"
+  },
+  "rm.master.supplier": {
+   "key": "rm.master.supplier",
+   "module": "rm",
+   "label": "RM Master › Suppliers",
+   "href": "#rm/master",
+   "levels": "vced"
+  },
+  "rm.master.category": {
+   "key": "rm.master.category",
+   "module": "rm",
+   "label": "RM Master › Categories (Masters & Dropdowns)",
+   "href": "#settings/masters",
+   "levels": "vce"
+  },
+  "rm.master.import": {
+   "key": "rm.master.import",
+   "module": "rm",
+   "label": "RM Master › Excel Import",
+   "href": "#rm/master",
+   "levels": "vc"
+  },
+  "rm.inwards": {
+   "key": "rm.inwards",
+   "module": "rm",
+   "label": "Material Inward",
+   "href": "#rm/inwards",
+   "levels": "vcexr"
+  },
+  "rm.inwards.correct": {
+   "key": "rm.inwards.correct",
+   "module": "rm",
+   "label": "Material Inward › Authorized Stock Corrections",
+   "href": "#rm/inwards",
+   "levels": "e"
+  },
+  "rm.issues": {
+   "key": "rm.issues",
+   "module": "rm",
+   "label": "Material Issue",
+   "href": "#rm/issues",
+   "levels": "vcexr"
+  },
+  "rm.issues.correct": {
+   "key": "rm.issues.correct",
+   "module": "rm",
+   "label": "Material Issue › Authorized Corrections",
+   "href": "#rm/issues",
+   "levels": "e"
+  },
+  "rm.consumption": {
+   "key": "rm.consumption",
+   "module": "rm",
+   "label": "Material Consumption",
+   "href": "#rm/consumption",
+   "levels": "vcexr"
+  },
+  "rm.recon": {
+   "key": "rm.recon",
+   "module": "rm",
+   "label": "Material Reconciliation",
+   "href": "#rm/reconciliation",
+   "levels": "vx"
+  },
+  "rm.recon.verify": {
+   "key": "rm.recon.verify",
+   "module": "rm",
+   "label": "Material Reconciliation › Physical Stock Verification (create / submit)",
+   "href": "#rm/reconciliation",
+   "levels": "ce"
+  },
+  "rm.recon.investigate": {
+   "key": "rm.recon.investigate",
+   "module": "rm",
+   "label": "Material Reconciliation › Investigate Variances & Propose Rectification",
+   "href": "#rm/reconciliation",
+   "levels": "e"
+  },
+  "rm.recon.correct": {
+   "key": "rm.recon.correct",
+   "module": "rm",
+   "label": "Material Reconciliation › Correct Original Transactions",
+   "href": "#rm/reconciliation",
+   "levels": "e"
+  },
+  "rm.recon.adjust": {
+   "key": "rm.recon.adjust",
+   "module": "rm",
+   "label": "Material Reconciliation › Post Stock Adjustments",
+   "href": "#rm/reconciliation",
+   "levels": "e"
+  },
+  "rm.recon.audit": {
+   "key": "rm.recon.audit",
+   "module": "rm",
+   "label": "Material Reconciliation › View Reconciliation Audit",
+   "href": "#rm/reconciliation",
+   "levels": "v"
+  },
+  "prod.dashboard": {
+   "key": "prod.dashboard",
+   "module": "prod",
+   "label": "Production Dashboard",
+   "href": "#prod/dash",
+   "levels": "vx"
+  },
+  "prod.resin": {
+   "key": "prod.resin",
+   "module": "prod",
+   "label": "Resin Production",
+   "href": "#prod/resin",
+   "levels": "vcexr"
+  },
+  "prod.cutting": {
+   "key": "prod.cutting",
+   "module": "prod",
+   "label": "Cutting Production",
+   "href": "#prod/cutting",
+   "levels": "vcexr"
+  },
+  "pack.dashboard": {
+   "key": "pack.dashboard",
+   "module": "pack",
+   "label": "Packing Dashboard",
+   "href": "#pack/dashboard",
+   "levels": "v"
+  },
+  "pack.entry": {
+   "key": "pack.entry",
+   "module": "pack",
+   "label": "Daily Packing Entry",
+   "href": "#pack/entry",
+   "levels": "vcer"
+  },
+  "pack.orders": {
+   "key": "pack.orders",
+   "module": "pack",
+   "label": "Order Wise Packing Status",
+   "href": "#pack/orders",
+   "levels": "vx"
+  },
+  "pack.ready": {
+   "key": "pack.ready",
+   "module": "pack",
+   "label": "Dispatch Readiness",
+   "href": "#pack/ready",
+   "levels": "ver"
+  },
+  "pack.report": {
+   "key": "pack.report",
+   "module": "pack",
+   "label": "Packing Report",
+   "href": "#pack/report",
+   "levels": "vx"
+  },
+  "disp.dashboard": {
+   "key": "disp.dashboard",
+   "module": "disp",
+   "label": "Dispatch Dashboard",
+   "href": "#dispatch/dashboard",
+   "levels": "v"
+  },
+  "disp.new": {
+   "key": "disp.new",
+   "module": "disp",
+   "label": "New Dispatch Entry",
+   "href": "#dispatch/new",
+   "levels": "vc"
+  },
+  "disp.orders": {
+   "key": "disp.orders",
+   "module": "disp",
+   "label": "Order-Wise Dispatch Status",
+   "href": "#dispatch/orders",
+   "levels": "vx"
+  },
+  "disp.register": {
+   "key": "disp.register",
+   "module": "disp",
+   "label": "Dispatch Register",
+   "href": "#dispatch/register",
+   "levels": "vxr"
+  },
+  "disp.reports": {
+   "key": "disp.reports",
+   "module": "disp",
+   "label": "Dispatch Reports",
+   "href": "#dispatch/reports",
+   "levels": "vx"
+  },
+  "fg.register": {
+   "key": "fg.register",
+   "module": "fg",
+   "label": "Master Stock Register",
+   "href": "#fg/register",
+   "levels": "vex"
+  },
+  "fg.report": {
+   "key": "fg.report",
+   "module": "fg",
+   "label": "Stock Report",
+   "href": "#fg/report",
+   "levels": "vx"
+  },
+  "fg.adjust": {
+   "key": "fg.adjust",
+   "module": "fg",
+   "label": "Stock Adjustments & Transfers",
+   "href": "#fg/adjust",
+   "levels": "vcerx"
+  },
+  "fg.verify": {
+   "key": "fg.verify",
+   "module": "fg",
+   "label": "Stock Verification",
+   "href": "#fg/verify",
+   "levels": "vcex"
+  },
+  "fg.ageing": {
+   "key": "fg.ageing",
+   "module": "fg",
+   "label": "Stock Ageing & Dead Stock",
+   "href": "#fg/ageing",
+   "levels": "vx"
+  },
+  "fg.movement": {
+   "key": "fg.movement",
+   "module": "fg",
+   "label": "Stock Movement",
+   "href": "#fg/movement",
+   "levels": "vx"
+  },
+  "settings.company": {
+   "key": "settings.company",
+   "module": "settings",
+   "label": "Company Settings",
+   "href": "#admin/settings",
+   "levels": "ve"
+  },
+  "settings.appearance": {
+   "key": "settings.appearance",
+   "module": "settings",
+   "label": "Appearance & Theme",
+   "href": "#settings/appearance",
+   "levels": "ve"
+  },
+  "settings.fglocations": {
+   "key": "settings.fglocations",
+   "module": "settings",
+   "label": "Finished Goods Store Locations",
+   "href": "#settings/fg-locations",
+   "levels": "ve"
+  },
+  "settings.audit": {
+   "key": "settings.audit",
+   "module": "settings",
+   "label": "Audit Trail",
+   "href": "#admin/audit",
+   "levels": "vx"
+  }
+ },
+ "legacy": true,
+ "enums": {
+  "statuses": [
+   "New",
+   "Sent to Production",
+   "Production Planned",
+   "In Production",
+   "Partially Ready",
+   "Ready",
+   "Dispatched",
+   "Cancelled"
+  ],
+  "entryTypes": [
+   "Order",
+   "Replacement",
+   "Sample",
+   "Stock"
+  ],
+  "priorities": [
+   "Normal",
+   "High",
+   "Urgent"
+  ],
+  "sources": [
+   "WhatsApp",
+   "Phone",
+   "Email",
+   "Purchase Order",
+   "Other"
+  ],
+  "padTypes": [
+   "Back",
+   "Side",
+   "Other"
+  ],
+  "roles": [
+   "Admin",
+   "Sales",
+   "Viewer",
+   "Stores",
+   "Planning"
+  ],
+  "resins": [
+   "Regular",
+   "Dura",
+   "Flexi"
+  ]
+ },
+ "limits": {
+  "maxAttachmentBytes": 5242880,
+  "maxAttachments": 10,
+  "attachmentTypes": [
+   "application/pdf",
+   "image/jpeg",
+   "image/png"
+  ]
+ },
+ "workflow": {
+  "SEND_TO_PRODUCTION": [
+   "Admin",
+   "Sales"
+  ],
+  "PRODUCTION_PLANNED": [
+   "Planning"
+  ],
+  "PRODUCTION_STARTED": [
+   "Production",
+   "Planning"
+  ],
+  "PARTIALLY_READY": [
+   "Production"
+  ],
+  "READY": [
+   "Production"
+  ],
+  "DISPATCHED": [
+   "Dispatch"
+  ],
+  "REVISION_ACKNOWLEDGED": [
+   "Planning",
+   "Production"
+  ],
+  "CANCEL": [
+   "Admin",
+   "Sales"
+  ]
+ },
+ "attachments_enabled": true,
+ "theme": {
+  "company": null,
+  "allow_personal": true
+ }
+}

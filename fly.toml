@@ -1,0 +1,30 @@
+# VGS FLOW API server on Fly.io, Mumbai. Deploy from the repository root:  fly deploy --ha=false
+# Change `app` to a name nobody else has (fly launch --no-deploy --copy-config picks it for you).
+app = "vgs-flow-api"
+primary_region = "bom"            # Mumbai: same region as the Supabase database (ap-south-1): about 2 ms per query
+
+[build]
+  dockerfile = "server/Dockerfile"
+
+[env]
+  PORT = "8080"
+  # Set APP_URL / CORS_ORIGIN with `fly secrets set` (they are your public address), not here.
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # The Google Sheets mirror runs on a timer inside the server, so the machine must never be stopped.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "30s"
+    timeout = "10s"
+    grace_period = "40s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

@@ -1,0 +1,217 @@
+{
+ "sheets": {
+  "SALES": "1hYey6jkQqCeRxjOqXjiR052nteUMLJVaQk5F3vKgBbM",
+  "RAW_MATERIAL": "1n8cq9kl8LwknrSdMgkHWw-_zg58pTlsUwo1SSkhLer0",
+  "PRODUCTION": "1OonLfJcWk044h9wiMmQj_8BSvhD88qOaaMio7AJW__0",
+  "PACKING": "1SfkKQjURasna2mbLSDT-So4ya60vP146jgSvEAGJSec",
+  "DISPATCH": "1NWN8pxmNbk_-RZ--ZrjTI5hPjo9oM9psnjzNMpync3k",
+  "FINISHED_GOODS": "1-LilG9PKX1yVLoo2IhHzZ56XRRsHgSi28yQ0qxxyTUs",
+  "ADMIN": "15wCmvPlI7jf7LqYhEGvc4MSVvNc01tvV0r_u-hcfi5M"
+ },
+ "tabs": {
+  "Access_Templates": {
+   "sheet": "ADMIN"
+  },
+  "Audit_Log": {
+   "sheet": "ADMIN"
+  },
+  "Counters": {
+   "sheet": "ADMIN"
+  },
+  "Customer_Banking": {
+   "sheet": "SALES"
+  },
+  "Customer_Model_Specs": {
+   "sheet": "SALES"
+  },
+  "Customers": {
+   "sheet": "SALES"
+  },
+  "Cutting_Entries": {
+   "sheet": "PRODUCTION"
+  },
+  "Cutting_Entry_Sizes": {
+   "sheet": "PRODUCTION"
+  },
+  "Deletion_Log": {
+   "sheet": "ADMIN"
+  },
+  "Dispatch_Entries": {
+   "sheet": "DISPATCH"
+  },
+  "FG_Adjustments": {
+   "sheet": "FINISHED_GOODS"
+  },
+  "FG_Config": {
+   "sheet": "FINISHED_GOODS"
+  },
+  "FG_Stock_Movements": {
+   "sheet": "FINISHED_GOODS"
+  },
+  "FG_Store_Locations": {
+   "sheet": "FINISHED_GOODS"
+  },
+  "FG_Verification_Lines": {
+   "sheet": "FINISHED_GOODS"
+  },
+  "FG_Verifications": {
+   "sheet": "FINISHED_GOODS"
+  },
+  "Material_Handovers": {
+   "sheet": "ADMIN"
+  },
+  "Model_Pad_Specs": {
+   "sheet": "SALES"
+  },
+  "Model_Spec_History": {
+   "sheet": "SALES"
+  },
+  "Order_Attachments": {
+   "sheet": "SALES"
+  },
+  "Order_Drafts": {
+   "sheet": "SALES"
+  },
+  "Order_Revision_History": {
+   "sheet": "SALES"
+  },
+  "Order_Status_History": {
+   "sheet": "SALES"
+  },
+  "Outbox_Configuration_Master": {
+   "sheet": "PACKING"
+  },
+  "Packing_Dispatch_Lines": {
+   "sheet": "PACKING"
+  },
+  "Packing_Entries": {
+   "sheet": "PACKING"
+  },
+  "Packing_Entry_Details": {
+   "sheet": "PACKING"
+  },
+  "Packing_Source_Allocations": {
+   "sheet": "PACKING"
+  },
+  "Packing_Status_Log": {
+   "sheet": "PACKING"
+  },
+  "Planning_FG_Alloc": {
+   "sheet": "ADMIN"
+  },
+  "Planning_Plan_Versions": {
+   "sheet": "ADMIN"
+  },
+  "Planning_Requests": {
+   "sheet": "ADMIN"
+  },
+  "Planning_Revisions": {
+   "sheet": "ADMIN"
+  },
+  "RM_BOM_Standards": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Batch_Attributes": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Categories": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Code_Sequences": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Consumption": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Consumption_Lines": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Inward_Header": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Inward_Items": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Inward_Lines": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Inwards": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Issue_Approvals": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Issue_Header": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Issue_Items": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Issue_Lines": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Issue_Order_Allocations": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Issues": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Master": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Physical_Verification_Header": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Physical_Verification_Items": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Reconciliation_Actions": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Reconciliation_Cases": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Specification_Rules": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Stock_Ledger": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "RM_Supplier_Mapping": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "Resin_Production_Entries": {
+   "sheet": "PRODUCTION"
+  },
+  "Resin_Production_Materials": {
+   "sheet": "PRODUCTION"
+  },
+  "Resin_Production_Order_Allocations": {
+   "sheet": "PRODUCTION"
+  },
+  "Sales_Order_Models": {
+   "sheet": "SALES"
+  },
+  "Sales_Order_Pads": {
+   "sheet": "SALES"
+  },
+  "Sales_Orders": {
+   "sheet": "SALES"
+  },
+  "Supplier_Master": {
+   "sheet": "RAW_MATERIAL"
+  },
+  "System_Settings": {
+   "sheet": "ADMIN"
+  },
+  "Users": {
+   "sheet": "ADMIN"
+  },
+  "Weekly_Plan_Allocations": {
+   "sheet": "ADMIN"
+  },
+  "Weekly_Plans": {
+   "sheet": "ADMIN"
+  }
+ }
+}

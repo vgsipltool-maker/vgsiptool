@@ -1,0 +1,9 @@
+# Secrets and machine-made folders: never commit or upload these.
+.env
+.env.*
+**/.env
+**/.env.*
+node_modules/
+**/node_modules/
+.DS_Store
+web/dist/

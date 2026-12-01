@@ -1,0 +1,8 @@
+{
+  "name": "vgs-flow-supabase-tools",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Generates and verifies the Supabase (Postgres) schema for VGS FLOW. Dev tooling only.",
+  "scripts": { "generate": "node generate.cjs", "verify": "node verify.cjs" },
+  "devDependencies": { "@electric-sql/pglite": "^0.2.17" }
+}

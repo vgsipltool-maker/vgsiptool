@@ -1,0 +1,177 @@
+{
+ "modules": [
+  {
+   "key": "rm",
+   "label": "Raw Material",
+   "icon": "rm",
+   "requires": "rm.meta",
+   "home": "#rm/dashboard",
+   "items": [
+    [
+     "#rm/dashboard",
+     "RM Dashboard"
+    ],
+    [
+     "#rm/master",
+     "RM & Supplier Master"
+    ],
+    [
+     "#rm/inwards",
+     "Material Inward"
+    ],
+    [
+     "#rm/issues",
+     "Material Issue"
+    ],
+    [
+     "#rm/stock",
+     "Material Stock"
+    ],
+    [
+     "#rm/reconciliation",
+     "Material Reconciliation"
+    ]
+   ]
+  },
+  {
+   "key": "plan",
+   "label": "Planning & Schedule",
+   "icon": "plan",
+   "requires": "plan.orders",
+   "home": "#plan/orders",
+   "items": [
+    [
+     "#plan/orders",
+     "Order Planning"
+    ],
+    [
+     "#plan/week",
+     "Weekly Production Schedule"
+    ]
+   ]
+  },
+  {
+   "key": "prod",
+   "label": "Production & Reports",
+   "icon": "prod",
+   "requires": "prod.dash.get",
+   "home": "#prod/dash",
+   "items": [
+    [
+     "#prod/dash",
+     "Production Dashboard"
+    ],
+    [
+     "#prod/resin",
+     "Resin Production",
+     "prod.resin.report"
+    ],
+    [
+     "#prod/cutting",
+     "Cutting Production",
+     "prod.cut.report"
+    ]
+   ]
+  },
+  {
+   "key": "pack",
+   "label": "Packing Department",
+   "icon": "pack",
+   "requires": "pack.report",
+   "home": "#pack/dashboard",
+   "items": [
+    [
+     "#pack/dashboard",
+     "Packing Dashboard"
+    ],
+    [
+     "#pack/entry",
+     "Daily Packing Entry"
+    ],
+    [
+     "#pack/orders",
+     "Order Wise Packing Status"
+    ],
+    [
+     "#pack/ready",
+     "Dispatch Readiness"
+    ],
+    [
+     "#pack/report",
+     "Packing Report"
+    ]
+   ]
+  },
+  {
+   "key": "disp",
+   "label": "Dispatch Department",
+   "icon": "pack",
+   "requires": "disp.dash",
+   "home": "#dispatch/dashboard",
+   "items": [
+    [
+     "#dispatch/dashboard",
+     "Dispatch Dashboard"
+    ],
+    [
+     "#dispatch/new",
+     "New Dispatch Entry"
+    ],
+    [
+     "#dispatch/orders",
+     "Order-Wise Dispatch Status"
+    ],
+    [
+     "#dispatch/register",
+     "Dispatch Register"
+    ],
+    [
+     "#dispatch/reports",
+     "Dispatch Reports"
+    ]
+   ]
+  },
+  {
+   "key": "fg",
+   "label": "Finished Goods Department",
+   "icon": "pack",
+   "requires": "fg.register",
+   "home": "#fg/register",
+   "items": [
+    [
+     "#fg/register",
+     "Master Stock Register"
+    ],
+    [
+     "#fg/report",
+     "Stock Report",
+     "fgr.report"
+    ],
+    [
+     "#fg/adjust",
+     "Stock Adjustments & Transfers",
+     "fga.register"
+    ],
+    [
+     "#fg/verify",
+     "Stock Verification",
+     "fgv.status"
+    ],
+    [
+     "#fg/ageing",
+     "Stock Ageing & Dead Stock",
+     "fgg.ageing"
+    ],
+    [
+     "#fg/movement",
+     "Stock Movement"
+    ]
+   ]
+  }
+ ],
+ "navIcon": {
+  "rm": "layers",
+  "disp": "truck",
+  "fg": "store"
+ }
+}

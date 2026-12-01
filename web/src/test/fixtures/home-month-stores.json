@@ -1,0 +1,415 @@
+{
+ "month": "2026-11",
+ "start": "2026-11-01",
+ "end": "2026-11-30",
+ "today": "2026-11-17",
+ "generated_at": "2026-11-17T01:39:14+05:30",
+ "is_current": true,
+ "sections": {
+  "orders": false,
+  "resin": true,
+  "cutting": true,
+  "packing": true,
+  "dispatch": true,
+  "rm_low": true,
+  "pend_disp": true,
+  "rm_rec": true,
+  "verify": true
+ },
+ "errors": {},
+ "kpi": null,
+ "production": {
+  "resin": {
+   "cbm": 0,
+   "entries": 0
+  },
+  "cutting": {
+   "cbm": 0,
+   "pcs": 0
+  },
+  "packing": {
+   "cbm": 0,
+   "pcs": 0
+  },
+  "dispatch": {
+   "cbm": 0,
+   "pcs": 0
+  },
+  "scrap": {
+   "pct": null,
+   "available": false,
+   "note": "The scrap definition has not been confirmed by an Admin, so no scrap % is shown."
+  }
+ },
+ "trend": [
+  {
+   "date": "2026-11-01",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-02",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-03",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-04",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-05",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-06",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-07",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-08",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-09",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-10",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-11",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-12",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-13",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-14",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-15",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-16",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-17",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-18",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-19",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-20",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-21",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-22",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-23",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-24",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-25",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-26",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-27",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-28",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-29",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  },
+  {
+   "date": "2026-11-30",
+   "resin_cbm": 0,
+   "cut_cbm": 0,
+   "cut_pcs": 0,
+   "pack_cbm": 0,
+   "pack_pcs": 0,
+   "disp_cbm": 0,
+   "disp_pcs": 0
+  }
+ ],
+ "top": {
+  "order": null,
+  "dispatch": {
+   "by_amount": [],
+   "by_cbm": [],
+   "parties": 0
+  }
+ },
+ "alerts": [
+  {
+   "key": "overdue",
+   "title": "Overdue Orders",
+   "text": "Orders past expected delivery date",
+   "n": null,
+   "level": "none",
+   "href": "#sales/orders",
+   "available": false
+  },
+  {
+   "key": "rm_short",
+   "title": "Raw Material Shortage",
+   "text": "Materials below minimum stock level",
+   "n": 0,
+   "level": "none",
+   "href": "#rm/stock/alerts",
+   "available": true
+  },
+  {
+   "key": "pend_dispatch",
+   "title": "Pending Dispatch",
+   "text": "Packed orders awaiting dispatch",
+   "n": 0,
+   "level": "none",
+   "href": "#dispatch/new",
+   "available": true
+  },
+  {
+   "key": "rm_rec",
+   "title": "RM Reconciliation",
+   "text": "Unresolved physical stock variance",
+   "n": 0,
+   "level": "none",
+   "href": "#rm/reconciliation",
+   "available": true
+  },
+  {
+   "key": "verify",
+   "title": "Stock Verification",
+   "text": "Complete the first verification by Thursday 2026-11-19 so the second can follow 72 hours later this week.",
+   "n": 0,
+   "level": "none",
+   "href": "#fg/verify",
+   "available": true
+  }
+ ],
+ "attention_items": 0,
+ "money": {
+  "fallback_pcs": 0,
+  "unpriced_dispatches": 0,
+  "basis": "Stored sales-order line amounts. The ERP stores no GST, so no tax is added or removed."
+ },
+ "notes": {
+  "as_of_now": [
+   "pending_orders",
+   "pending_amount",
+   "alerts"
+  ],
+  "gst": "No GST is stored in the ERP; amounts are the stored order-line amounts."
+ }
+}

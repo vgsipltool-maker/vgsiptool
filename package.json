@@ -1,0 +1,11 @@
+{
+  "name": "vgs-flow",
+  "private": true,
+  "version": "0.1.0",
+  "description": "VGS FLOW. This root file only lets a Node host (Railway, Render, ...) build and start the API server in server/, which needs ../backend and ../supabase/migrations.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "cd server && npm ci --omit=dev",
+    "start": "cd server && node --max-old-space-size=400 src/index.js"
+  }
+}

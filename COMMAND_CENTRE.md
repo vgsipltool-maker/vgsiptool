@@ -1,0 +1,10 @@
+# Home › Command Centre (monthly management dashboard)
+Backend: `backend/HomeMonth.gs`, action `home.month` (read-only, permission `v|home`). Frontend: `src/js/47-home.js`. Tests: `tests/homemonth.test.js` (11), `tests/command-centre-e2e.js` (31).
+- Header: title, subtitle, Month/Year picker (default current month), Refresh, Export Excel (7 sheets), Download PDF (print layout "Monthly Management Summary"), last-refresh time. Preview mode shows "PREVIEW — Demo data, not connected to Google Sheets".
+- Six KPI cards: Total Orders, Pending Orders (As of Now), Orders Dispatched, Order Amount, Dispatch Amount, Pending Amount. ₹ with Lakh/Crore formatting. Order Amount = sum of `total_amount` of live (non-cancelled) orders created in the month; Dispatch Amount = confirmed dispatch lines valued at the order-line unit price (pad-dimension match, order-average fallback); Pending = max(0, ordered − dispatched) per line × unit price, as of now. No GST is stored in the ERP.
+- Production Summary flow Resin → Cutting → Packing → Dispatch → Scrap (each stage links to its screen) + Production Trend (daily bars, series switcher Resin CBM / Cutting CBM|PCS / Packing CBM|PCS / Dispatch CBM|PCS, tooltips; CBM and PCS never mixed). Scrap % is weighted Σ(block − ready) ÷ Σ block over Verified resin entries and shows "Data Unavailable" until an Admin confirms the scrap formula setting.
+- Top 3 Parties — Order Wise and Dispatch Wise, grouped by Customer ID, ranking selector (amount / CBM), progress bars.
+- Attention Required (As of Now, independent of month): Overdue Orders, Raw Material Shortage, Pending Dispatch, RM Reconciliation, Stock Verification; header shows unresolved count; a zero count is never red/amber.
+- Order & Dispatch donut for the month's order cohort: Not / Partially / Fully Dispatched (mutually exclusive, sum to total).
+- Quick Actions (shown only if permitted): New Order, Material Inward, Material Issue, Resin Entry, Cutting Entry, Packing Entry, Dispatch Entry — each opens the existing form.
+- Permissions enforced in the backend: sections the role may not see are withheld (not zeroed).
