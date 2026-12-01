@@ -120,7 +120,10 @@ class SheetMirror {
 
   /** Signed POST to the Apps Script web endpoint. Throws on anything but a clean ok. */
   async post(payload) {
-    const data = JSON.stringify(payload), ts = String(Date.now()), body = JSON.stringify({ ts, sig: sign(this.o.secret, ts, data), data });
+    /* The signed text is made pure ASCII (every non-ASCII character becomes \uXXXX, which JSON.parse restores on Google's side). Apps Script signs strings
+       its own way for non-ASCII characters (found live: only the audit tab, with its rupee sign and middle dots, was refused with "Bad signature"), so the
+       two sides must never disagree about how such a character is turned into bytes. */
+    const data = JSON.stringify(payload).replace(/[\u007f-\uffff]/g, (ch) => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0')), ts = String(Date.now()), body = JSON.stringify({ ts, sig: sign(this.o.secret, ts, data), data });
     let res; try { res = await this.o.fetch(this.o.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, redirect: 'follow', signal: AbortSignal.timeout(120000) }); }
     catch (e) { throw new Error('Google Sheets endpoint unreachable: ' + (e && e.message || e)); }
     const text = await res.text(); let j; try { j = JSON.parse(text); } catch (e) { throw new Error('Google answered HTTP ' + res.status + ' with something that is not JSON (is the web app deployed with access "Anyone"?)'); }

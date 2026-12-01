@@ -196,3 +196,14 @@ test('M19 repair pass: a value a person changed by hand where editing is not all
   assert.equal(cu.grid[cr][col(cu, 'brand_name')], 'Pending person edit', 'a master-data edit waiting for the sync is NOT overwritten by the repair pass');
   const again = await cycle(); assert.equal(again.sent.filter((x) => x.repair).length, 0, 'it does not run again until it is due');
 });
+
+test('M20 text with non-ASCII characters (rupee sign, middle dot) is signed as pure ASCII and arrives intact', async () => {
+  const seen = [], orig = mirror.o.fetch; mirror.o.fetch = async (u, init) => { seen.push(JSON.parse(init.body).data); return orig(u, init); };   // the instance that holds the lease now
+  ok('customers.save', { customer: { customer_name: 'Rupee \u20b9 Traders \u00b7 Delhi', city: 'Sonipat', phone: '98765 41009', email: 'r@b.co', rate_per_cbm: '12000' } });
+  e.db.q('update sheet_mirror_state set next_try_at = null', []);   // an earlier test (Google down) left retry delays
+  calls.length = 0; try { await mirror.runOnce(); } finally { mirror.o.fetch = orig; }
+  assert.ok(seen.length > 0, 'something was sent');
+  seen.forEach((d) => assert.match(d, /^[\x20-\x7e]*$/, 'the signed text contains only plain ASCII characters'));
+  const c = rowsOf('Customers').filter((r) => /Rupee/.test(r.customer_name))[0];
+  assert.equal(cellOf('Customers', 'customer_id', c.customer_id, 'customer_name'), 'Rupee \u20b9 Traders \u00b7 Delhi', 'the sheet shows the exact original text');
+});
