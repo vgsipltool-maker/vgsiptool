@@ -61,3 +61,12 @@ test('AD4 only the Super Admin can add members and set roles; an ordinary Admin 
   assert.equal(as(sales.data.token, 'customers.save', { customer: { customer_name: 'X Co', city: 'Delhi', phone: '9876543210', rate_per_cbm: '1' } }).ok, false, 'but View does not allow creating');
   assert.equal(as(sales.data.token, 'orders.list').ok, false, 'nor any other screen');
 });
+
+test('AD5 an existing Super Admin can create another Super Admin through the access API', () => {
+  const owner = login('new-owner@vgs.test', 'Own3rTestPass1'); assert.ok(owner.ok);
+  const r = as(owner.data.token, 'access.users.create', { user: { name: 'Additional Owner', email: 'additional-owner@vgs.test', password: 'AddOwner1234', is_super: true }, perms: {} });
+  assert.ok(r.ok, JSON.stringify(r.error));
+  assert.equal(byMail('additional-owner@vgs.test').is_super, 'TRUE');
+  const other = login('additional-owner@vgs.test', 'AddOwner1234'); assert.ok(other.ok);
+  assert.ok(as(other.data.token, 'access.users.list').ok);
+});

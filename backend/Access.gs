@@ -367,10 +367,11 @@ VGS.modules.push(function (reg) {
       if (all.some(function (x) { return x.email.toLowerCase() === email; })) throw VGS.Err('VALIDATION', 'This email is already registered.', [{ path: 'email', message: 'This email is already registered.' }]);
       var taken = all.map(function (x) { return x.user_id; }), id; do { id = 'USR-' + VGS.util.pad4(ctx.repo.counters.next('USER', 0)); } while (taken.indexOf(id) >= 0);
       var salt = ctx.crypto.salt();
-      var rec = { user_id: id, name: clean(u.name, 100), email: email, role: role, status: 'Active', designation: clean(u.designation, 100), password_hash: ctx.crypto.hash(pw, salt), salt: salt, created_at: now, last_login: '',
-        must_change_password: u.must_change_password === false ? false : true, is_super: '', perms_json: JSON.stringify(perms), invited_by: user.name };
+      var makeSuper = u.is_super === true || u.is_super === 'true' || u.is_super === 'TRUE';
+      var rec = { user_id: id, name: clean(u.name, 100), email: email, role: makeSuper ? 'Admin' : role, status: 'Active', designation: clean(u.designation, 100), password_hash: ctx.crypto.hash(pw, salt), salt: salt, created_at: now, last_login: '',
+        must_change_password: u.must_change_password === false ? false : true, is_super: makeSuper ? 'TRUE' : '', perms_json: JSON.stringify(perms), invited_by: user.name };
       ctx.repo.users.save(rec);
-      VGS.audit(ctx, user, [{ module: 'Access', action: 'USER_CREATE', ref_type: 'User', ref_id: id, field: 'user', to: rec.name + ' · ' + email + ' · ' + role + ' (password set by the Super Admin; value not recorded)' },
+      VGS.audit(ctx, user, [{ module: 'Access', action: 'USER_CREATE', ref_type: 'User', ref_id: id, field: 'user', to: rec.name + ' · ' + email + ' · ' + (makeSuper ? 'Super Admin' : role) + ' (password set by the Super Admin; value not recorded)' },
         { module: 'Access', action: 'PERMS_SET', ref_type: 'User', ref_id: id, field: 'permissions', from: '{}', to: JSON.stringify(perms) }]);
       return { user: A.userRow(rec) };
     });
