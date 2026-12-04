@@ -4801,7 +4801,8 @@ function accEditor(tree, templates, u, done) {
     fld('Department / Designation', 'designation', u.designation, { max: 100, cls: 'span2', hint: 'For your records only. It never grants any access.' }) +
     (edit ? '' : fld('Password', 'password', '', { req: 1, max: 100, attrs: 'autocomplete="new-password"', hint: '8 or more characters with letters and numbers. Tell the person; they sign in with the email and this password straight away.' }) +
       '<div class="f"><label>&nbsp;</label><button class="btn" id="ed-gen" type="button">Generate a password</button></div>' +
-      '<div class="f span2"><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="ed-chg" checked> Ask them to choose their own password the first time they sign in</label></div>') + '</div>' +
+      '<div class="f span2"><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="ed-chg" checked> Ask them to choose their own password the first time they sign in</label></div>' +
+      '<div class="f span2"><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="ed-super"> Make this user a Super Admin <span class="muted small">(only existing Super Admins can use this)</span></label></div>') + '</div>' +
     '<div class="acc-bar"><div class="f"><label for="ed-tpl">Role (start from a template)</label><select id="ed-tpl"><option value="">Choose…</option>' + templates.map((t, i) => '<option value="' + i + '">' + esc(t.name) + '</option>').join('') + '</select></div><button class="btn" id="ed-apply" type="button">Apply (replaces the choices below)</button><button class="btn" id="ed-save-tpl" type="button">Save as template</button><button class="btn" id="ed-none" type="button">Clear all</button></div>' +
     '<p class="muted small" style="margin:6px 0 8px">Nothing is allowed unless ticked. Ticking a screen only lets the person open it (View). Create, Edit, Export and Cancel are separate ticks.</p><div id="ed-tree" class="acc-tree"></div>' +
     '<div class="banner crit" id="ed-e" hidden style="margin-top:10px"></div></div><div class="dialog-f"><button class="btn" data-close>Cancel</button><button class="btn primary" id="ed-go">' + (edit ? 'Save Changes' : 'Add user') + '</button></div>', { locked: true, wide: true });
@@ -4820,7 +4821,7 @@ function accEditor(tree, templates, u, done) {
     const run = async () => {
       try {
         if (!edit) {
-          await api('access.users.create', { user: { name, email, designation, role: 'Viewer', password: val(m.el, 'password'), must_change_password: !!$('#ed-chg', m.el).checked }, perms: next });
+          await api('access.users.create', { user: { name, email, designation, role: 'Viewer', password: val(m.el, 'password'), must_change_password: !!$('#ed-chg', m.el).checked, is_super: !!$('#ed-super', m.el).checked }, perms: next });
           m.close(); toast(name + ' was added. They can sign in now with the email and password you set.'); done(); return;
         }
         if (name !== u.name || designation !== (u.designation || '')) await api('access.users.update', { user_id: u.user_id, user: { name, designation } });
