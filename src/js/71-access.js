@@ -2,7 +2,7 @@
 /* ---------- Settings > User & Access Management (Super Admin only) and the invitation activation screen ---------- */
 const ACC_LV = { v: 'View', c: 'Create', e: 'Edit', x: 'Export / Download', r: 'Cancel / Reverse', d: 'Delete' };
 const ACC_ACT = ['c', 'e', 'x', 'r', 'd'];
-const ACC_STATUS_CLS = { Active: 'ok', Invited: '', Suspended: 'warn', Deactivated: 'bad' };
+const ACC_STATUS_CLS = { Active: 'ok', Invited: '', Suspended: 'warn', Deactivated: 'bad', Archived: 'bad' };
 const accSort = (lv) => 'vcexr'.split('').filter((l) => String(lv || '').indexOf(l) >= 0).join('');
 const accClean = (p) => { const o = {}; Object.keys(p || {}).forEach((k) => { const v = accSort(p[k]); if (v) o[k] = v.indexOf('v') >= 0 ? v : 'v' + v; }); return o; };
 
@@ -17,7 +17,7 @@ async function pageAccess(root) {
     d.users.map((u) => '<tr data-u="' + esc(u.user_id) + '"><td><b>' + esc(u.name) + '</b>' + (u.is_super ? ' <span class="pill ok">Super Admin</span>' : '') + (u.legacy ? ' <span class="pill warn" title="Uses the old role-based access">old role</span>' : '') + '</td><td>' + esc(u.email) + '</td><td>' + esc(u.designation || '—') + '</td>' +
       '<td><span class="pill ' + (ACC_STATUS_CLS[u.status] || '') + '">' + esc(u.status) + '</span></td><td class="nowrap">' + (u.last_login ? fmtTs(u.last_login) : '—') + '</td><td class="acc-mods">' + esc(u.is_super ? 'Everything' : (u.modules || '') || 'None') + '</td>' +
       '<td class="act nowrap">' + (u.is_super ? '' : '<button class="btn sm" data-a="edit">Edit access</button>') + '<button class="btn sm" data-a="act">View activity</button>' + (u.is_super ? '' : '<button class="btn sm" data-a="pw">Set password</button>') +
-      (u.is_super ? '' : (u.status === 'Invited' ? '<button class="btn sm" data-a="resend">Resend invite</button>' : '') + (u.status === 'Active' ? '<button class="btn sm" data-a="susp">Suspend</button>' : '') + (u.status === 'Suspended' || u.status === 'Deactivated' ? '<button class="btn sm" data-a="react">Reactivate</button>' : '') + (u.status !== 'Deactivated' ? '<button class="btn sm danger" data-a="deact">Deactivate</button>' : '')) + '</td></tr>').join('') +
+      (u.is_super ? '' : (u.status === 'Invited' ? '<button class="btn sm" data-a="resend">Resend invite</button>' : '') + (u.status === 'Active' ? '<button class="btn sm" data-a="susp">Suspend</button>' : '') + (u.status === 'Suspended' || u.status === 'Deactivated' || u.status === 'Archived' ? '<button class="btn sm" data-a="react">Reactivate</button>' : '') + (u.status !== 'Deactivated' && u.status !== 'Archived' ? '<button class="btn sm danger" data-a="deact">Deactivate</button>' : '') + (u.status === 'Deactivated' ? '<button class="btn sm danger" data-a="archive">Archive</button>' : '')) + '</td></tr>').join('') +
     '</tbody></table></div><p class="muted small">Only you can add people. Nobody can register themselves, and a typed-in email never grants access. Every change on this page is recorded in the audit trail.</p>';
   $('#ac-add', root).onclick = () => accEditor(tree, d.templates, null, again);
   $('#ac-tpl', root).onclick = () => accTemplates(tree, d.templates, again);
@@ -33,6 +33,7 @@ async function pageAccess(root) {
     if (a === 'react') return call(() => api('access.users.setStatus', { user_id: id, status: 'Active' }), u.name + ' reactivated');
     if (a === 'susp') return accConfirm('Suspend ' + esc(u.name) + '?', '<p>They are signed out at once and cannot sign in until you reactivate them. Their permissions are kept.</p>', 'Suspend', () => call(() => api('access.users.setStatus', { user_id: id, status: 'Suspended' }), u.name + ' suspended'));
     if (a === 'deact') return accConfirm('Deactivate ' + esc(u.name) + '?', '<p>They lose access immediately, including any open session. You can reactivate the account later.</p>', 'Deactivate', () => call(() => api('access.users.setStatus', { user_id: id, status: 'Deactivated' }), u.name + ' deactivated'), true);
+    if (a === 'archive') return accConfirm('Archive ' + esc(u.name) + '?', '<p>They will remain in the records and audit trail, but will be hidden as an archived account and cannot sign in until reactivated.</p>', 'Archive', () => call(() => api('access.users.setStatus', { user_id: id, status: 'Archived' }), u.name + ' archived'), true);
   });
 }
 

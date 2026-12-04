@@ -172,7 +172,7 @@ VGS.ADDITIVE_TABS = VGS.ADDITIVE_TABS || {}; VGS.ADDITIVE_TABS.Users = 1; VGS.AD
   /* ---------- helpers ---------- */
   var S = function (v, n) { return VGS.util.str(v, n); };
   function _sha(s) { return VGS.sha256(String(s)); }
-  A.STATUSES = ['Invited', 'Active', 'Suspended', 'Deactivated'];
+  A.STATUSES = ['Invited', 'Active', 'Suspended', 'Deactivated', 'Archived'];
   A.normStatus = function (s) { return s === 'Inactive' ? 'Deactivated' : (A.STATUSES.indexOf(s) >= 0 ? s : 'Deactivated'); };
   A.summary = function (u) {
     var g = A.effectiveGrants(u), mods = {};
@@ -454,7 +454,7 @@ VGS.modules.push(function (reg) {
 
   reg('access.users.setStatus', false, function (ctx, user, p) {
     superOnly(user);
-    var st = p.status; if (['Active', 'Suspended', 'Deactivated'].indexOf(st) < 0) throw VGS.Err('VALIDATION', 'Choose Active, Suspended or Deactivated.');
+    var st = p.status; if (['Active', 'Suspended', 'Deactivated', 'Archived'].indexOf(st) < 0) throw VGS.Err('VALIDATION', 'Choose Active, Suspended, Deactivated or Archived.');
     return ctx.lock.run(function () {
       var u = ctx.repo.users.byId(p.user_id); if (!u) throw VGS.Err('NOT_FOUND', 'User not found.');
       if (A.isSuper(u)) throw VGS.Err('FORBIDDEN', 'The Super Admin account cannot be suspended or deactivated from the app.');
@@ -464,7 +464,7 @@ VGS.modules.push(function (reg) {
       if (prev === st) return { user: A.userRow(u) };
       u.status = st; if (st !== 'Active') { u.invite_hash = u.invite_hash && st === 'Deactivated' ? '' : u.invite_hash; }
       ctx.repo.users.save(u);
-      VGS.audit(ctx, user, [{ module: 'Access', action: st === 'Active' ? 'USER_ACTIVATE' : st === 'Suspended' ? 'USER_SUSPEND' : 'USER_DEACTIVATE', ref_type: 'User', ref_id: u.user_id, field: 'status', from: prev, to: st, reason: clean(p.reason, 200) }]);
+      VGS.audit(ctx, user, [{ module: 'Access', action: st === 'Active' ? 'USER_ACTIVATE' : st === 'Suspended' ? 'USER_SUSPEND' : st === 'Archived' ? 'USER_ARCHIVE' : 'USER_DEACTIVATE', ref_type: 'User', ref_id: u.user_id, field: 'status', from: prev, to: st, reason: clean(p.reason, 200) }]);
       return { user: A.userRow(u) };
     });
   });
