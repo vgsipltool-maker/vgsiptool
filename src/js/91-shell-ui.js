@@ -117,14 +117,17 @@ async function notifRefresh() {
   const pref = UI.get().notif, items = [];
   const add = (n, text, href) => { if (n > 0) items.push({ n, text, href }); };
   try {
-    if (isSuper()) { const a = await api('access.securityAlerts', {}, { quiet: true }); add(a.rows.length, 'unauthorized download attempt(s) require review', '#settings/access'); }
+    if (isSuper()) {
+      const a = await api('access.securityAlerts', {}, { quiet: true });
+      a.rows.forEach((r) => add(1, 'Download blocked: ' + (r.user || 'Unknown user') + (r.email ? ' (' + r.email + ')' : '') + ' attempted “' + (r.file || 'requested file') + '” at ' + fmtTs(r.timestamp), '#settings/access'));
+    }
     if (pref.revisions && can('orders.list')) { const r = await api('orders.list', {}, { quiet: true }); add(r.orders.filter((o) => o.revision_pending).length, 'order(s) revised after handover, waiting for production to acknowledge', '#sales/orders'); }
     if (pref.rm && can('rm.stock.dashboard')) { const d = await api('rm.stock.dashboard', {}, { quiet: true }); add(d.cards.shortages, 'material shortage(s) against open orders', '#rm/dashboard'); add(d.cards.pending_qc, 'batch(es) waiting for a quality check', '#rm/dashboard'); }
     if (pref.fg && can('plan.fg.recon')) { const d = await api('plan.fg.recon', {}, { quiet: true }); add(d.open + d.derived, 'finished-goods reservation(s) need a stock state confirmed', '#plan/orders'); }
   } catch (e) { return; }
   const total = items.reduce((a, i) => a + i.n, 0), badge = $('#nt-n'), nm = $('#nt-m'); if (!badge || !nm) return;
   badge.hidden = !total; badge.textContent = total > 99 ? '99+' : String(total);
-  nm.innerHTML = items.length ? items.map((i) => '<a href="' + i.href + '"><b>' + i.n + '</b> ' + esc(i.text) + '</a>').join('') : '<div class="empty-n">Nothing needs attention right now.</div>';
+  nm.innerHTML = items.length ? items.map((i) => '<a href="' + i.href + '">' + (i.n > 1 ? '<b>' + i.n + '</b> ' : '') + esc(i.text) + '</a>').join('') : '<div class="empty-n">Nothing needs attention right now.</div>';
 }
 
 /* ---------- Settings ---------- */
