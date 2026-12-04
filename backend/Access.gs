@@ -292,11 +292,25 @@ VGS.NET = (function () {
 VGS.modules.push(function (reg) {
   var A = VGS.ACC;
   ['access.users.list', 'access.users.create', 'access.users.setPassword', 'access.users.invite', 'access.users.resend', 'access.users.update', 'access.users.setStatus', 'access.users.setPerms', 'access.users.activity', 'access.templates.save', 'access.templates.delete', 'access.migrate', 'access.tree', 'access.network.get', 'access.network.save'].forEach(function (n) { VGS.ACCESS[n] = ['Admin']; });
+  ['Admin', 'Sales', 'Viewer', 'Stores', 'Planning'].forEach(function (role) { VGS.ACCESS['access.downloadDenied'] = (VGS.ACCESS['access.downloadDenied'] || []).concat([role]); });
+  VGS.ACCESS['access.securityAlerts'] = ['Admin'];
   VGS.ACCESS['access.me'] = ['Admin', 'Sales', 'Viewer', 'Stores', 'Planning'];
   function superOnly(user) { if (!A.isSuper(user)) throw VGS.Err('FORBIDDEN', 'Only the Super Admin can manage access.'); }
   function clean(v, n) { return VGS.util.str(v, n); }
   function tpl(ctx) { return ctx.repo.t('Access_Templates'); }
   function isDefaultName(n) { return A.DEFAULT_TEMPLATES.some(function (d) { return d.name === n; }); }
+
+  reg('access.downloadDenied', false, function (ctx, user, p) {
+    var file = clean(p.file || p.screen || 'requested file', 180);
+    VGS.audit(ctx, user, [{ module: 'Access', action: 'DOWNLOAD_DENIED', ref_type: 'File', ref_id: file, field: 'download', to: 'blocked for ' + user.email }]);
+    return { recorded: true };
+  });
+
+  reg('access.securityAlerts', false, function (ctx, user) {
+    superOnly(user);
+    var rows = ctx.repo.t('Audit_Log').all().filter(function (r) { return r.action === 'DOWNLOAD_DENIED' || r.action === 'UNAUTHORIZED_ATTEMPT'; }).slice(-30).reverse();
+    return { rows: rows.map(function (r) { return { timestamp: r.timestamp, user: r.user_name, email: r.new_value || '', file: r.ref_id, action: r.action }; }) };
+  });
   A.DEFAULT_TEMPLATES = [
     { name: 'Sales Operator', perms: { 'sales.dashboard': 'v', 'sales.customers': 'vce', 'sales.new': 'vc', 'sales.orders': 'vex', 'sales.specs': 've' } },
     { name: 'Production Operator', perms: { 'prod.dashboard': 'v', 'prod.resin': 'vce', 'prod.cutting': 'vce' } },

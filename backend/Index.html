@@ -3038,7 +3038,7 @@ async function apiRaw(action, payload, o) {
   return r.data;
 }
 /** Runs a call and shows its error as a toast; resolves null on failure. */
-async function tryApi(action, payload) { try { return await api(action, payload); } catch (e) { if (e.code !== 'UNAUTHENTICATED') toast(e.message, 'err'); return null; } }
+async function tryApi(action, payload) { try { return await api(action, payload); } catch (e) { if (e.code !== 'UNAUTHENTICATED') toast(action === 'attachments.download' && e.code === 'FORBIDDEN' ? 'An error occurred. Please try again later.' : e.message, 'err'); return null; } }
 const can = (action) => !!(S.meta && S.meta.can.indexOf(action) >= 0);
 const isAdmin = () => S.user && S.user.role === 'Admin';
 const loadCustomers = async (force) => { if (!S.customers || force) S.customers = (await api('customers.list')).customers; return S.customers; };
@@ -3057,7 +3057,10 @@ const tabCan = (key, level) => tabLv(key).indexOf(level) >= 0;
     try {
       if (this.hasAttribute('download') && S.meta && S.meta.tabs && !S.meta.legacy) {
         const k = tabByHash(location.hash);
-        if (k && S.meta.tabs[k].levels.indexOf('x') >= 0 && !tabCan(k, 'x')) { toast('Downloading is not enabled for your account on this screen. Ask the Super Admin if you need it.', 'err'); return; }
+        if (k && S.meta.tabs[k].levels.indexOf('x') >= 0 && !tabCan(k, 'x')) {
+          api('access.downloadDenied', { screen: location.hash, file: this.getAttribute('download') || location.hash }, { quiet: true }).catch(() => {});
+          toast('An error occurred. Please try again later.', 'err'); return;
+        }
       }
     } catch (e) { /* never block a download because of a display problem */ }
     return orig.apply(this, arguments);
@@ -12390,6 +12393,7 @@ async function notifRefresh() {
   const pref = UI.get().notif, items = [];
   const add = (n, text, href) => { if (n > 0) items.push({ n, text, href }); };
   try {
+    if (isSuper()) { const a = await api('access.securityAlerts', {}, { quiet: true }); add(a.rows.length, 'unauthorized download attempt(s) require review', '#settings/access'); }
     if (pref.revisions && can('orders.list')) { const r = await api('orders.list', {}, { quiet: true }); add(r.orders.filter((o) => o.revision_pending).length, 'order(s) revised after handover, waiting for production to acknowledge', '#sales/orders'); }
     if (pref.rm && can('rm.stock.dashboard')) { const d = await api('rm.stock.dashboard', {}, { quiet: true }); add(d.cards.shortages, 'material shortage(s) against open orders', '#rm/dashboard'); add(d.cards.pending_qc, 'batch(es) waiting for a quality check', '#rm/dashboard'); }
     if (pref.fg && can('plan.fg.recon')) { const d = await api('plan.fg.recon', {}, { quiet: true }); add(d.open + d.derived, 'finished-goods reservation(s) need a stock state confirmed', '#plan/orders'); }

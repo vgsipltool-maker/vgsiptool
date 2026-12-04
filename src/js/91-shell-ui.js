@@ -117,6 +117,7 @@ async function notifRefresh() {
   const pref = UI.get().notif, items = [];
   const add = (n, text, href) => { if (n > 0) items.push({ n, text, href }); };
   try {
+    if (isSuper()) { const a = await api('access.securityAlerts', {}, { quiet: true }); add(a.rows.length, 'unauthorized download attempt(s) require review', '#settings/access'); }
     if (pref.revisions && can('orders.list')) { const r = await api('orders.list', {}, { quiet: true }); add(r.orders.filter((o) => o.revision_pending).length, 'order(s) revised after handover, waiting for production to acknowledge', '#sales/orders'); }
     if (pref.rm && can('rm.stock.dashboard')) { const d = await api('rm.stock.dashboard', {}, { quiet: true }); add(d.cards.shortages, 'material shortage(s) against open orders', '#rm/dashboard'); add(d.cards.pending_qc, 'batch(es) waiting for a quality check', '#rm/dashboard'); }
     if (pref.fg && can('plan.fg.recon')) { const d = await api('plan.fg.recon', {}, { quiet: true }); add(d.open + d.derived, 'finished-goods reservation(s) need a stock state confirmed', '#plan/orders'); }
