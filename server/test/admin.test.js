@@ -36,6 +36,15 @@ test('AD3 moving ownership: the new account owns access management, the old one 
   const a = e.ctx().repo.t('Audit_Log').all().filter((x) => x.action === 'SUPER_ADMIN_MOVED').pop(); assert.equal(a.from_value === undefined ? a.previous_value : a.from_value, 'first@vgs.test'); assert.deepEqual(e.db.q('select ok from audit_verify()', []), [{ ok: true }]);
 });
 
+test('AD3b adding a Super Admin preserves all existing Super Admins', () => {
+  e.VGS.bootstrapAdmin(e.ctx(), 'Third Owner', 'third-owner@vgs.test', 'Th1rdOwnerPass!');
+  const r = designateSuperAdmin(e, 'third-owner@vgs.test', 'ADD');
+  assert.equal(r.previous_owner, '');
+  assert.deepEqual(users().filter((u) => u.is_super === 'TRUE').map((u) => u.email).sort(), ['new-owner@vgs.test', 'third-owner@vgs.test']);
+  assert.equal(e.ctx().repo.t('Audit_Log').all().filter((x) => x.action === 'SUPER_ADMIN_ADDED').length, 1);
+  const c = e.ctx(); c.lock.run(() => { const third = c.repo.users.byEmail('third-owner@vgs.test'); third.is_super = ''; c.repo.users.save(third); });
+});
+
 test('AD4 only the Super Admin can add members and set roles; an ordinary Admin cannot; a member sees only what they were given', () => {
   const c = e.ctx(); c.lock.run(() => { const u = c.repo.users.byEmail('new-owner@vgs.test'); u.must_change_password = false; c.repo.users.save(u); });
   const owner = login('new-owner@vgs.test', 'Own3rTestPass1'); assert.ok(owner.ok, JSON.stringify(owner.error)); const oldAdmin = login('first@vgs.test', 'Adm1nPass!'); assert.ok(oldAdmin.ok);

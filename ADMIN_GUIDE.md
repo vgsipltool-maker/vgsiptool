@@ -55,7 +55,7 @@ Production and Dispatch roles do not exist yet (Stores and Planning exist for Ra
 
 Full detail, tests and limits: `ACCESS_MANAGEMENT.md`. In short:
 
-- **One Super Admin owns access.** Only that account can open *User & Access Management*, invite people, suspend or deactivate them, and decide which modules, screens and actions each email gets. Ordinary Admins can do their normal work but cannot see or change anyone's access. The Super Admin cannot be demoted, suspended or removed from the app by anybody.
+- **Super Admins own access.** Any account marked `is_super` can open *User & Access Management*, invite people, suspend or deactivate them, and decide which modules, screens and actions each email gets. Ordinary Admins can do their normal work but cannot see or change anyone's access. Super Admins cannot be demoted, suspended or removed from the app by anybody.
 - **Sign-in is by invitation only.** There is no sign-up page. The Super Admin enters the employee's name and email; the system emails a one-time activation link/code (valid 72 hours, works once). The employee chooses their own password. An email typed into the sign-in form grants nothing. No shared or demo passwords exist in the deployed app.
 - **Everything is denied unless ticked.** Per screen: View, Create, Edit, Export / Download, Cancel / Reverse (only the ones that make sense for that screen are shown). Ticking a screen gives View only. The sidebar shows only what a person may open, and the server refuses everything else, whatever the browser sends.
 - **Changes are immediate.** Removing access or deactivating a person applies to their open session on its next request.
@@ -65,7 +65,7 @@ Full detail, tests and limits: `ACCESS_MANAGEMENT.md`. In short:
 
 **Who is the Super Admin?** The first administrator created at setup (menu 2) becomes the Super Admin. On an existing installation, running menu **1. Set up** after the update marks the earliest active Admin as Super Admin and says so in the result.
 
-**Recovery / transfer of ownership (never from inside the app).** Only someone who can edit the Apps Script project (the Google account that owns the Sheet) can do this, from the script editor: run `designateSuperAdmin('new.owner@company.com', 'MOVE')`. The target must be an account that has already been activated; it becomes Admin and Super Admin, and the previous Super Admin stays an ordinary Admin (change or deactivate them afterwards in the app if needed). The move is written to the audit trail. If the Super Admin's password is lost, use menu **2. Create or reset an administrator** for that email. Keep the Google account that owns the Sheet secure with 2-step verification: it is the root of ownership.
+**Add or transfer Super Admin access (never from inside the app).** Only someone who can edit the Apps Script project (the Google account that owns the Sheet) can do this, from the script editor: run `designateSuperAdmin('second.owner@company.com', 'ADD')` to add another Super Admin, or `designateSuperAdmin('new.owner@company.com', 'MOVE')` to transfer ownership and demote the previous one. The target must be an account that has already been activated. Each change is written to the audit trail. If a Super Admin's password is lost, use menu **2. Create or reset an administrator** for that email. Keep the Google account that owns the Sheet secure with 2-step verification: it is the root of ownership.
 
 ## 4. Protecting the data
 

@@ -148,6 +148,7 @@ function showStatus() {
 /**
  * Editor-only recovery / ownership routine (NOT reachable from the web app). Run from the script editor by the owner:
  *   designateSuperAdmin('owner@company.com')           -> works only while no Super Admin exists (first set-up or migration)
+ *   designateSuperAdmin('second@company.com', 'ADD')   -> adds another Super Admin without changing the current one
  *   designateSuperAdmin('new@company.com', 'MOVE')     -> moves ownership: the previous Super Admin becomes an ordinary Admin.
  * Every use is written to the audit trail. See ADMIN_GUIDE.md "Super Admin ownership and recovery".
  */
@@ -157,10 +158,11 @@ function designateSuperAdmin(email, mode) {
     var u = ctx.repo.users.byEmail(email); if (!u) throw new Error('No user with this email. Create the account first.');
     if (!u.password_hash) throw new Error('This account has not been activated yet. Let the person activate it from their invitation first.');
     var all = ctx.repo.users.all(), cur = all.filter(function (x) { return VGS.ACC.isSuper(x); })[0];
-    if (cur && cur.user_id !== u.user_id && mode !== 'MOVE') throw new Error('A Super Admin already exists (' + cur.email + '). Pass "MOVE" as the second argument to transfer ownership.');
-    if (cur && cur.user_id !== u.user_id) { cur.is_super = ''; ctx.repo.users.save(cur); }
+    if (cur && cur.user_id !== u.user_id && mode !== 'MOVE' && mode !== 'ADD') throw new Error('A Super Admin already exists (' + cur.email + '). Pass "ADD" to add another or "MOVE" to transfer ownership.');
+    var adding = cur && cur.user_id !== u.user_id && mode === 'ADD';
+    if (cur && cur.user_id !== u.user_id && !adding) { cur.is_super = ''; ctx.repo.users.save(cur); }
     u.is_super = 'TRUE'; u.role = 'Admin'; u.status = 'Active'; ctx.repo.users.save(u);
-    VGS.audit(ctx, null, [{ module: 'Access', action: cur && cur.user_id !== u.user_id ? 'SUPER_ADMIN_MOVED' : 'SUPER_ADMIN_SET', ref_type: 'User', ref_id: u.user_id, field: 'super admin', from: cur ? cur.email : '', to: u.email, reason: 'run from the script editor' }]);
+    VGS.audit(ctx, null, [{ module: 'Access', action: adding ? 'SUPER_ADMIN_ADDED' : (cur && cur.user_id !== u.user_id ? 'SUPER_ADMIN_MOVED' : 'SUPER_ADMIN_SET'), ref_type: 'User', ref_id: u.user_id, field: 'super admin', from: adding ? '' : (cur ? cur.email : ''), to: u.email, reason: adding ? 'added from the script editor' : 'run from the script editor' }]);
     return u.email;
   });
 }

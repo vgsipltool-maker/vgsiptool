@@ -7,7 +7,7 @@
 ## What it does
 | Requirement | How |
 |---|---|
-| One owner | `Users.is_super`. Set for the first administrator; moved only by `designateSuperAdmin(email,'MOVE')` run in the script editor (see ADMIN_GUIDE §3a). |
+| Super Admins | `Users.is_super`. The first administrator is marked automatically. Additional Super Admins can be added with `designateSuperAdmin(email,'ADD')`; `MOVE` remains available when ownership must be transferred (see ADMIN_GUIDE §3a). |
 | Only Super Admin manages access | Every `access.*` action, `users.save`, `users.list`, repairs and `system.status` are Super-Admin-only on the server. |
 | Invitation-only, verified email | Account is created as *Invited* with a 72-hour one-time code (stored hashed) sent by email. Activating with the code proves the mailbox; the person then sets a password. No self-registration; no password exists until activation. |
 | Lockout / sessions | 5 wrong passwords (or 5 wrong activation codes) lock for 15 minutes. Sessions last up to 6 h idle and are re-checked against the user record on every request. |
