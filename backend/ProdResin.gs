@@ -25,6 +25,7 @@ VGS.PROD.CATS = ['Resin', 'Hardener', 'Colour', 'Glue', 'Paper'];
 VGS.PROD.RM4 = ['Resin', 'Hardener', 'Glue', 'Paper'];   // the four material groups of the entry form (the Total RM KG formula)
 VGS.PROD.PURPOSES = ['Order', 'Stock', 'Sample', 'Trial & R&D', 'Replacement & Rework', 'Other'];
 VGS.PROD.SHIFTS = ['Day', 'Night'];
+VGS.PROD.DEFAULT_LINES = ['Line 1', 'Line 2', 'Line 3'];
 VGS.PROD.LIVE = ['Draft', 'Submitted', 'Verified'];
 VGS.PROD.DEPT = 'Resin';                         // the department whose floor stock this report consumes from
 VGS.PROD.SCRAP_FORMULAS = { block_ready: '(Block CBM − Ready CBM) ÷ Block CBM × 100' };   // offered only; NONE is enforced until an Admin confirms one
@@ -66,6 +67,7 @@ VGS.PROD.MAX_LINES = 20;
   PR.lines = function (ctx) {
     var seen = {}, out = [];
     function add(v) { v = S(v, 60); var k = U().key(v); if (!k || seen[k]) return; seen[k] = 1; out.push(v); }
+    PR.DEFAULT_LINES.forEach(add);
     setting(ctx, 'prod_lines').split('|').forEach(add);
     T(ctx, 'Resin_Production_Entries').all().forEach(function (e) { add(e.production_line); });
     T(ctx, 'RM_Issues').all().forEach(function (i) { add(i.production_line); });

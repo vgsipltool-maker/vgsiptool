@@ -50,7 +50,7 @@ test('P1 installs additively; roles; meta is built from the masters', () => {
   assert.equal(err(w.save({}, null, {}, w.view)).code, 'FORBIDDEN', 'Viewer cannot record');
   assert.equal(err(t.call('prod.resin.verify', { entry_id: 'x' }, w.stores)).code, 'FORBIDDEN', 'Stores cannot verify');
   const m = t.ok('prod.resin.meta', {}, w.stores);
-  assert.deepEqual(m.shifts, ['Day', 'Night']); assert.deepEqual(m.purposes, ['Order', 'Stock', 'Sample', 'Trial & R&D', 'Replacement & Rework', 'Other']); assert.deepEqual(m.lines, ['Line 1', 'Line 2']);
+  assert.deepEqual(m.shifts, ['Day', 'Night']); assert.deepEqual(m.purposes, ['Order', 'Stock', 'Sample', 'Trial & R&D', 'Replacement & Rework', 'Other']); assert.deepEqual(m.lines.slice(0, 3), ['Line 1', 'Line 2', 'Line 3']);
   assert.deepEqual(m.materials.Resin.map((x) => x.grade), ['Resin Dura-X', 'Resin Regular-R']); assert.equal(m.materials.Hardener[0].grade, 'Hardener H-40'); assert.equal(m.materials.Colour.length, 1); assert.equal(m.materials.Glue[0].suppliers[0].supplier_name, 'Apex Polymers');
   assert.equal(m.materials.Paper[0].suppliers[0].supplier_name, 'Kraft Mills'); assert.equal(m.materials.Paper[0].gsm, '120', 'GSM only when the supplier specification states it');
   assert.equal(m.materials.Resin[0].gsm, '', 'nothing is invented');
