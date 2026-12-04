@@ -104,7 +104,7 @@ function route() {
   else if ((m = /^order\/(VGS-SO-\d{4}-\d{4,})$/.exec(h))) { nav('sales/orders'); $('#crumb').textContent = 'Sales › Order Status & Modifications › ' + m[1]; pageOrderDetail(pg, m[1]); }
   else if ((m = /^edit\/(VGS-SO-\d{4}-\d{4,})$/.exec(h))) { nav('sales/orders'); $('#crumb').textContent = 'Sales › Order Status & Modifications › Revise ' + m[1]; if (can('orders.update')) pageOrderForm(pg, m[1]); else pg.innerHTML = '<div class="banner warn">Your role cannot revise orders.</div>'; }
   else if ((m = /^print\/(VGS-SO-\d{4}-\d{4,})$/.exec(h))) { document.body.classList.add('print-mode'); pagePrint($('#printroot'), m[1]); }
-  else if (/^settings(\/(profile|access|departments|display|appearance|formats|sidebar|modules|masters|notifications|account|master|connection))?$/.test(h)) { $('#crumb').textContent = 'Settings'; pageSettingsHub(pg, h.split('/')[1] || ''); }
+  else if (/^settings(\/(profile|access|departments|display|appearance|formats|sidebar|modules|masters|notifications|account|master|connection|opening-stock))?$/.test(h)) { $('#crumb').textContent = 'Settings'; pageSettingsHub(pg, h.split('/')[1] || ''); }
   else if (h === 'account/password') pagePassword(pg, S.user.must_change_password);
   else if ((h === 'admin/access' || h === 'admin/users') && isSuper()) { $('#crumb').textContent = 'Settings › User & Access Management'; pageAccess(pg); }
   else if (h === 'admin/settings' && isAdmin()) pageSettings(pg);

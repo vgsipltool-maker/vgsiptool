@@ -150,6 +150,7 @@ const SET_CARDS = [
   ['account', 'Account & Session', 'Manage account security, active sessions and sign-out options.', 'clip'],
   ['modules', 'Modules', 'Enable or disable optional modules such as Planning & Schedule. Super Admin only.', 'plan', 'super'],
   ['useraccess', 'User & Access Management', 'Invite employees by email and control which modules, screens and actions each person can use. Super Admin only.', 'users', 'super', '#admin/access'],
+  ['opening-stock', 'Opening Stock Import', 'Upload and preview 1 December opening stock for Raw Material and Finished Goods. Super Admin only.', 'upload', 'super'],
   ['masters', 'Masters & Dropdowns', 'Manage material categories and the dropdown lists used by Raw Material. Needs the Categories permission.', 'list', 'cat'],
   ['master', 'Master Data', 'Maintain core reference data used across Sales, Production, Packing, Dispatch and Finished Goods.', 'list', 'admin'],
   ['connection', 'Backend Connection', 'View and manage the backend connection and synchronization status.', 'send', 'admin']
@@ -170,8 +171,14 @@ async function pageSettingsHub(root, sec) {
     pageHead(card[1], card[2], '<a class="btn" href="#settings" id="set-back">' + icon('back') + 'Back to Settings</a>') +
     '<div id="set-body" class="set-body loading">Loading…</div>';
   const body = $('#set-body', root); body.className = 'set-body';
-  const draw = { profile: setProfile, access: setAccess, display: setDisplay, appearance: setAppearance, formats: setFormats, sidebar: setSidebar, modules: setModules, masters: setMasters, notifications: setNotifications, account: setAccount, master: setMaster, connection: setConnection }[sec];
+  const draw = { profile: setProfile, access: setAccess, 'opening-stock': setOpeningStock, display: setDisplay, appearance: setAppearance, formats: setFormats, sidebar: setSidebar, modules: setModules, masters: setMasters, notifications: setNotifications, account: setAccount, master: setMaster, connection: setConnection }[sec];
   await draw(body);
+}
+async function setOpeningStock(body) {
+  body.innerHTML = setPanel('Opening Stock Import', 'Super Admin only · opening date 1 December', '<div class="grid"><div class="f"><label>Stock type</label><select id="os-type"><option>Raw Material</option><option>Finished Goods</option></select></div><div class="f"><label>Opening date</label><input id="os-date" type="date" value="2026-12-01"></div><div class="f span2"><label>CSV file</label><input id="os-file" type="file" accept=".csv,text/csv"><div class="muted small">Upload the prepared CSV to preview its rows before posting.</div></div></div><div class="row" style="margin-top:12px"><button class="btn" id="os-template">Download CSV template</button><span class="muted small">No stock is changed during preview.</span></div><div id="os-preview" class="panel" style="margin-top:14px"><div class="pb muted">Choose a CSV file to preview it.</div></div>');
+  const preview = $('#os-preview', body), file = $('#os-file', body);
+  $('#os-template', body).onclick = () => { const type = $('#os-type', body).value, headers = type === 'Finished Goods' ? ['party_name','model_name','component','length_mm','width_mm','thickness_mm','distributor','flute','bucket','location','pcs'] : ['material_code','material_name','batch_no','package_type','unit','quantity','location']; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([headers.join(',') + '\n'], { type: 'text/csv' })); a.download = type.toLowerCase().replace(/ /g, '-') + '-opening-stock-template.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+  file.onchange = () => { const f = file.files && file.files[0]; if (!f) return; const reader = new FileReader(); reader.onload = () => { const rows = String(reader.result || '').split(/\r?\n/).filter(Boolean).slice(0, 101), cells = rows.map((r) => r.split(',').map((x) => esc(x.trim()))); preview.innerHTML = '<div class="ph"><h3>Preview</h3><span class="muted small">' + Math.max(0, rows.length - 1) + ' row(s) shown · no data posted</span></div><div class="pb tbl-wrap"><table class="t"><tbody>' + cells.map((r) => '<tr>' + r.map((x) => '<td>' + x + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'; }; reader.readAsText(f); };
 }
 async function setProfile(body) {
   const u = S.user;
