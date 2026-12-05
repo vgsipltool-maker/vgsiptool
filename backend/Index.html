@@ -5011,7 +5011,7 @@ const rmSel = (attrs, opts, cur, blank) => '<select ' + attrs + '>' + (blank ===
 
 /* ---------- navigation hooks: the shell reads these, so Sales code never needs to know about this module ---------- */
 (window.NAV_MODULES = window.NAV_MODULES || []).push({ key: 'rm', label: 'Raw Material', icon: 'rm', requires: 'rm.meta', home: '#rm/dashboard', items: [
-  ['#rm/dashboard', 'RM Dashboard'], ['#rm/master', 'RM & Supplier Master'], ['#rm/inwards', 'Material Inward'], ['#rm/issues', 'Material Issue'], ['#rm/stock', 'Material Stock'], ['#rm/reconciliation', 'Material Reconciliation']] });
+  ['#rm/dashboard', 'RM Dashboard'], ['#settings/opening-stock', 'Opening Stock'], ['#rm/master', 'RM & Supplier Master'], ['#rm/inwards', 'Material Inward'], ['#rm/issues', 'Material Issue'], ['#rm/stock', 'Material Stock'], ['#rm/reconciliation', 'Material Reconciliation']] });
 (window.ROUTE_HOOKS = window.ROUTE_HOOKS || []).push((h, pg) => {
   if (!/^rm\//.test(h)) return null;
   const NO = () => { pg.innerHTML = pageHead('Raw Material', '') + '<div class="banner warn">Your role cannot open Raw Material.</div>'; };
