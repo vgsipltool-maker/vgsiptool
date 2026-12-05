@@ -139,11 +139,12 @@ VGS.RMX = VGS.RMX || {};
 
     reg('rm.opening.import', false, function (ctx, user, p) {
       if (!user.is_super) throw VGS.Err('FORBIDDEN', 'Only the Super Admin can import opening stock.');
-      var date = U().str(p.opening_date, 10), rows = Array.isArray(p.rows) ? p.rows : [], errs = [], mats = X.mats(ctx), moves = [];
+      var date = U().str(p.opening_date, 10), rows = Array.isArray(p.rows) ? p.rows : [], errs = [], mats = X.mats(ctx), byCode = {}, moves = [];
+      Object.keys(mats).forEach(function (k) { if (mats[k].material_code) byCode[String(mats[k].material_code).toLowerCase()] = k; });
       if (!U().isDate(date)) errs.push({ path: 'opening_date', message: 'Enter a valid opening date.' });
       if (!rows.length) errs.push({ path: 'rows', message: 'Add at least one stock row.' });
       rows.forEach(function (r, i) {
-        var path = 'rows[' + i + ']', id = U().str(r.material_code || r.rm_id, 40), m = mats[id];
+        var path = 'rows[' + i + ']', rawId = U().str(r.material_code || r.rm_id, 40), id = byCode[rawId.toLowerCase()] || rawId, m = mats[id];
         if (!m && r.material_name) { var wanted = [r.material_name, r.specification, r.gsm, r.brand].map(function (x) { return U().key(x); }).join('|'); Object.keys(mats).some(function (k) { var z = mats[k], key = [z.material_name || z.grade, z.specification, z.gsm, z.brand].map(function (x) { return U().key(x); }).join('|'); if (key === wanted) { id = k; m = z; return true; } return false; }); }
         var unit = U().str(r.unit, 20), batch = U().str(r.batch_no, 60) || R.NO_BATCH, pkg = U().str(r.package_type, 20) || R.NO_PACK, qty = Number(r.quantity), packages = Number(r.packages || 0), qpp = Number(r.qty_per_package || 0), loose = Number(r.loose_qty || 0);
         if (!m) errs.push({ path: path + '.material_code', message: 'Material does not exist: ' + id });
