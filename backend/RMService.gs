@@ -131,9 +131,27 @@ VGS.RMX = VGS.RMX || {};
   VGS.modules = VGS.modules || [];
   VGS.modules.push(function (reg) {
     var R = VGS.RM, V = VGS.validate;
+    VGS.ACCESS['rm.opening.import'] = ['Admin'];
 
     reg('rm.meta', false, function (ctx) {
       return { types: R.TYPES, packages: R.PACKAGES, units: R.UNITS, qc: R.QC, departments: X.departments(ctx), shifts: R.SHIFTS, attributes: R.ATTRIBUTES, order_statuses: R.ORDER_STATUSES };
+    });
+
+    reg('rm.opening.import', false, function (ctx, user, p) {
+      if (!user.is_super) throw VGS.Err('FORBIDDEN', 'Only the Super Admin can import opening stock.');
+      var date = U().str(p.opening_date, 10), rows = Array.isArray(p.rows) ? p.rows : [], errs = [], mats = X.mats(ctx), moves = [];
+      if (!U().isDate(date)) errs.push({ path: 'opening_date', message: 'Enter a valid opening date.' });
+      if (!rows.length) errs.push({ path: 'rows', message: 'Add at least one stock row.' });
+      rows.forEach(function (r, i) {
+        var path = 'rows[' + i + ']', id = U().str(r.material_code || r.rm_id, 40), m = mats[id], unit = U().str(r.unit, 20), batch = U().str(r.batch_no, 60) || R.NO_BATCH, pkg = U().str(r.package_type, 20) || R.NO_PACK, qty = Number(r.quantity), packages = Number(r.packages || 0), qpp = Number(r.qty_per_package || 0), loose = Number(r.loose_qty || 0);
+        if (!m) errs.push({ path: path + '.material_code', message: 'Material does not exist: ' + id });
+        if (!(qty > 0)) qty = VGS.RM.lineTotal(packages, qpp, loose);
+        if (!(qty > 0) || !isFinite(qty)) errs.push({ path: path + '.quantity', message: 'Enter a positive quantity.' });
+        if (R.UNITS.indexOf(unit) < 0) errs.push({ path: path + '.unit', message: 'Choose a valid unit.' });
+        if (m && !(errs.some(function (e) { return e.path.indexOf(path) === 0; }))) moves.push({ movement_key: 'OPENING:' + U().str(p.request_id || date, 80) + ':' + i, movement_type: 'OPENING_STOCK', doc_type: 'Opening Stock', doc_id: U().str(p.request_id || date, 80), line_id: String(i + 1), rm_id: id, lot_key: VGS.RM.lotKey(id, batch, unit, pkg), batch_no: batch, package_type: pkg, unit: unit, from_loc: R.LOCS.SUPPLIER, to_loc: U().str(r.location, 40) || R.LOCS.STORES, packages: packages, qty: qty, note: U().str(r.remarks || 'Raw Material opening stock', 300), effective_date: date });
+      });
+      _checkErrs(errs);
+      return ctx.lock.run(function () { var posted = X.post(ctx, user, moves); VGS.audit(ctx, user, [X.audit('OPENING_STOCK_IMPORT', 'Stock', p.request_id || date, 'rows', '', String(posted), 'Raw Material opening stock')]); return { posted: posted }; });
     });
 
     /* ================= RM & SUPPLIER MASTER ================= */
